@@ -645,7 +645,7 @@ export default function Whiteboard() {
                   <Icon name="protractor" />
                   <span>Protractor (movable, turns)</span>
                 </button>
-                {TOOL_TEMPLATES.filter((t) => t.key !== 'ruler' && t.key !== 'protractor').map((t) => (
+                {TOOL_TEMPLATES.filter((t) => t.key !== 'ruler' && t.key !== 'protractor' && t.key !== 'compass').map((t) => (
                   <button key={t.key} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(t.key)}>
                     <Icon name={TEMPLATE_ICONS[t.key]} />
                     <span>{t.label}</span>

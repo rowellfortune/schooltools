@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 // Every icon the toolbar can show.
 export type IconName =
-  | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'move' | 'calc' | 'boards'
+  | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'move' | 'calc' | 'boards' | 'compass'
   | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more';
 
 // The drawing for each icon, in a 24 by 24 box.
@@ -19,6 +19,7 @@ const PATHS: Record<IconName, ReactNode> = {
   ellipse: (<ellipse cx="12" cy="12" rx="9" ry="7" />),
   text: (<><path d="M4 7V4h16v3" /><path d="M12 4v16" /><path d="M9 20h6" /></>),
   boards: (<><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></>),
+  compass: (<><path d="M12 3v3" /><path d="M12 6 6 20" /><path d="M12 6l5 14" /><circle cx="12" cy="4" r="1" /></>),
   calc: (<><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M8 7h8" /><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" /></>),
   move: (<><path d="M12 3v18" /><path d="M3 12h18" /><path d="m9 6 3-3 3 3" /><path d="m9 18 3 3 3-3" /><path d="m6 9-3 3 3 3" /><path d="m18 9 3 3-3 3" /></>),
   chevronLeft: (<path d="m15 18-6-6 6-6" />),

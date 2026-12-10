@@ -42,6 +42,7 @@ import Icon, { type IconName } from './Icon';
 import { TOOL_TEMPLATES, buildTemplate, type ToolTemplate } from '../lib/tools';
 import { paintPage } from './whiteboardPaint';
 import { FloatingCalculator } from './Calculator';
+import FloatingCompass from './Compass';
 
 // Toolbar tools in display order.
 const TOOLS: { key: Tool; label: string }[] = [
@@ -115,6 +116,8 @@ export default function Whiteboard() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   // Whether the calculator panel is shown on top of the board.
   const [calcOpen, setCalcOpen] = useState(false);
+  // Whether the compass panel is shown on top of the board.
+  const [compassOpen, setCompassOpen] = useState(false);
   // Add-page menu: open state, and the orientation that new pages get.
   const [pageMenuOpen, setPageMenuOpen] = useState(false);
   const [newOrientation, setNewOrientation] = useState<Orientation>('landscape');
@@ -597,6 +600,16 @@ export default function Whiteboard() {
           >
             <Icon name="calc" />
           </button>
+          <button
+            type="button"
+            className="button"
+            onClick={() => setCompassOpen((open) => !open)}
+            aria-pressed={compassOpen}
+            aria-label="Compass"
+            title="Show or hide the compass on the board"
+          >
+            <Icon name="compass" />
+          </button>
         </div>
 
         <span className="wb-sep" aria-hidden="true" />
@@ -646,6 +659,26 @@ export default function Whiteboard() {
       {/* The stage holds the board and the floating calculator, so the calculator can move over the board. */}
       <div className="wb-stage">
       {calcOpen && <FloatingCalculator onClose={() => setCalcOpen(false)} />}
+      {compassOpen && (
+        <FloatingCompass
+          canvasRef={canvasRef}
+          boardWidth={size.width}
+          boardHeight={size.height}
+          onClose={() => setCompassOpen(false)}
+          onDraw={(cx, cy, radius) =>
+            edit((d) =>
+              addItem(d, {
+                kind: 'shape',
+                id: createId(),
+                shape: 'ellipse',
+                style,
+                from: { x: cx - radius, y: cy - radius },
+                to: { x: cx + radius, y: cy + radius },
+              }),
+            )
+          }
+        />
+      )}
       <canvas
         ref={canvasRef}
         className="wb-canvas"

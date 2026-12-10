@@ -2,6 +2,7 @@
 // It offers a countdown and a stopwatch. Closing it collapses to a single button.
 import { useEffect, useState } from 'react';
 import { formatSeconds, stepTimer, type TimerMode } from '../lib/timer';
+import { playChime, unlockChime } from '../lib/chime';
 
 // Render the collapsed launcher button, or the full panel when it is open.
 export default function FloatingTimer() {
@@ -29,9 +30,12 @@ export default function FloatingTimer() {
     return () => window.clearInterval(id);
   }, [running, mode]);
 
-  // Stop a countdown when it reaches zero. Kept as an effect so the state updater stays pure.
+  // Stop a countdown when it reaches zero and sound the chime once. Kept as an effect so the state updater stays pure.
   useEffect(() => {
-    if (running && mode === 'countdown' && seconds === 0) setRunning(false);
+    if (running && mode === 'countdown' && seconds === 0) {
+      setRunning(false);
+      playChime();
+    }
   }, [running, mode, seconds]);
 
   // Switch between countdown and stopwatch. Switching stops the clock and resets it.
@@ -43,6 +47,8 @@ export default function FloatingTimer() {
 
   // Start or resume. A finished countdown restarts from its full length.
   const start = () => {
+    // Unlock audio here, inside the click, so the chime can play later.
+    unlockChime();
     if (mode === 'countdown' && seconds === 0) setSeconds(countdownLength);
     setRunning(true);
   };

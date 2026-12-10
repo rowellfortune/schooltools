@@ -461,11 +461,6 @@ export default function Whiteboard() {
   return (
     <section ref={sectionRef} className="tool" aria-labelledby="board-title">
       <h2 id="board-title">Whiteboard</h2>
-      <p className="hint">
-        Draw with the pen, add shapes or text, and use pages for each part of a problem. Your
-        board stays on this device. Press Ctrl+Z to undo.
-      </p>
-
       {toolbarHidden && (
         <button type="button" className="button wb-show-toolbar" onClick={() => setToolbarHidden(false)}>
           Show toolbar

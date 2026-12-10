@@ -3,6 +3,10 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { PLACED_SIZES, type PlacedTool } from '../lib/whiteboard';
 
+// Body fill for the ruler and protractor. Nearly clear, so the grid shows through,
+// but not fully transparent, so a click on the body still grabs the tool.
+const BODY_FILL = 'rgba(255, 255, 255, 0.06)';
+
 // Props for the layer. onBegin, onChange and onEnd let the editor treat one drag as one undo step.
 interface PlacedLayerProps {
   tools: PlacedTool[];
@@ -60,10 +64,9 @@ function RulerBody({ width, height }: { width: number; height: number }) {
         width={width}
         height={height}
         rx={6}
-        fill="url(#placed-cream)"
+        fill={BODY_FILL}
         stroke="#e7b55a"
         strokeWidth={3}
-        filter="url(#placed-shadow)"
       />
       {ticks}
       {labels}
@@ -124,15 +127,14 @@ function ProtractorBody({ width, height }: { width: number; height: number }) {
       {/* Outer half-disc: the body with its navy outline. */}
       <path
         d={`M ${-radius} ${cy} A ${radius} ${radius} 0 0 1 ${radius} ${cy} Z`}
-        fill="url(#placed-cream)"
+        fill={BODY_FILL}
         stroke={ink}
         strokeWidth={4}
-        filter="url(#placed-shadow)"
       />
       {/* Inner half-disc: the second scale sits inside it. */}
       <path
         d={`M ${-innerRadius} ${cy} A ${innerRadius} ${innerRadius} 0 0 1 ${innerRadius} ${cy} Z`}
-        fill="#fffbf2"
+        fill={BODY_FILL}
         stroke={ink}
         strokeWidth={3}
       />

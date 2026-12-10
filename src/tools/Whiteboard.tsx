@@ -344,6 +344,7 @@ export default function Whiteboard() {
     else if (choice === 'movableCompass') setCompassOpen(true);
     else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
     else if (choice === 'placedRuler') edit((d) => addPlacedTool(d, 'ruler'));
+    else if (choice === 'placedProtractor') edit((d) => addPlacedTool(d, 'protractor'));
     else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
   };
 
@@ -640,7 +641,11 @@ export default function Whiteboard() {
                   <Icon name="ruler" />
                   <span>Ruler (movable, turns)</span>
                 </button>
-                {TOOL_TEMPLATES.filter((t) => t.key !== 'ruler').map((t) => (
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice('placedProtractor')}>
+                  <Icon name="protractor" />
+                  <span>Protractor (movable, turns)</span>
+                </button>
+                {TOOL_TEMPLATES.filter((t) => t.key !== 'ruler' && t.key !== 'protractor').map((t) => (
                   <button key={t.key} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(t.key)}>
                     <Icon name={TEMPLATE_ICONS[t.key]} />
                     <span>{t.label}</span>

@@ -76,6 +76,47 @@ function RulerBody({ width, height }: { width: number; height: number }) {
   );
 }
 
+// Protractor body: a clear half-disc with degree ticks every degree, every 5 and every 10,
+// numbered every 10 degrees from both ends. The flat edge sits on the bottom of the box, with a centre hole.
+function ProtractorBody({ width, height }: { width: number; height: number }) {
+  const radius = width / 2;
+  const cy = height / 2; // The flat edge runs through (0, cy), and the arc rises above it.
+  const ticks = [];
+  const labels = [];
+  for (let deg = 0; deg <= 180; deg++) {
+    // Angle 0 is the right end of the flat edge, 180 the left. Screen y grows downwards, hence the minus.
+    const rad = (deg * Math.PI) / 180;
+    const outer = { x: Math.cos(rad) * radius, y: cy - Math.sin(rad) * radius };
+    const len = deg % 10 === 0 ? 130 : deg % 5 === 0 ? 80 : 40;
+    const inner = { x: Math.cos(rad) * (radius - len), y: cy - Math.sin(rad) * (radius - len) };
+    ticks.push(
+      <line key={deg} x1={outer.x} y1={outer.y} x2={inner.x} y2={inner.y} stroke="#2b2f36" strokeWidth={deg % 10 === 0 ? 4 : 2} />,
+    );
+    if (deg % 10 === 0) {
+      const lr = radius - 190;
+      labels.push(
+        <text key={'l' + deg} x={Math.cos(rad) * lr} y={cy - Math.sin(rad) * lr + 14} textAnchor="middle" fontSize="36" fill="#2b2f36" fontFamily="system-ui, sans-serif">
+          {deg}
+        </text>,
+      );
+    }
+  }
+  return (
+    <g>
+      <path
+        d={`M ${-radius} ${cy} A ${radius} ${radius} 0 0 1 ${radius} ${cy} Z`}
+        fill="url(#placed-acrylic)"
+        stroke="#8a9199"
+        strokeWidth={3}
+        filter="url(#placed-shadow)"
+      />
+      {ticks}
+      {labels}
+      <circle cx={0} cy={cy} r={18} fill="#ffffff" stroke="#8a9199" strokeWidth={3} />
+    </g>
+  );
+}
+
 // Shared gradients and shadow for the tool bodies.
 function Defs() {
   return (
@@ -159,8 +200,8 @@ export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange,
       <Defs />
       {tools.map((tool) => {
         const size = PLACED_SIZES[tool.kind];
-        // Only the ruler has a drawing so far. Other kinds are not inserted yet.
-        if (tool.kind !== 'ruler') return null;
+        // Number lines and graph sheets are not drawn yet, so they are skipped for now.
+        if (tool.kind !== 'ruler' && tool.kind !== 'protractor') return null;
         const knobY = -size.height / 2 - 70;
         return (
           <g key={tool.id} transform={`translate(${tool.x} ${tool.y}) rotate(${tool.rotation})`}>
@@ -169,7 +210,11 @@ export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange,
               onPointerDown={(e) => begin(e, tool, 'move')}
               style={{ pointerEvents: 'auto', cursor: 'grab' }}
             >
-              <RulerBody width={size.width} height={size.height} />
+              {tool.kind === 'ruler' ? (
+                <RulerBody width={size.width} height={size.height} />
+              ) : (
+                <ProtractorBody width={size.width} height={size.height} />
+              )}
             </g>
             <g
               className="placed-knob"

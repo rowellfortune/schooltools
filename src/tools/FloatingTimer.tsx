@@ -8,6 +8,12 @@ import { playChime, unlockChime } from '../lib/chime';
 export default function FloatingTimer() {
   // Whether the full panel is showing or only the launcher button.
   const [open, setOpen] = useState(false);
+  // The whiteboard's Insert menu asks for the timer through a window event, so it opens here.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener('schooltools:open-timer', show);
+    return () => window.removeEventListener('schooltools:open-timer', show);
+  }, []);
   // Countdown or stopwatch.
   const [mode, setMode] = useState<TimerMode>('countdown');
   // Length of the countdown in minutes, kept as text so the field can be empty while typing.

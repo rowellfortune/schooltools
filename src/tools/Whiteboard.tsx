@@ -573,16 +573,29 @@ export default function Whiteboard() {
             value=""
             aria-label="Insert a tool"
             onChange={(e) => {
-              const kind = e.target.value as ToolTemplate;
-              if (kind) edit((d) => addItems(d, buildTemplate(kind, style)));
+              const choice = e.target.value;
+              if (!choice) return;
+              // Panels open on top of the board. Drawings are inserted as items on the page.
+              if (choice === 'calculator') setCalcOpen(true);
+              else if (choice === 'movableCompass') setCompassOpen(true);
+              else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
+              else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
+              e.target.value = '';
             }}
           >
             <option value="">Insert a tool…</option>
-            {TOOL_TEMPLATES.map((t) => (
-              <option key={t.key} value={t.key}>
-                {t.label}
-              </option>
-            ))}
+            <optgroup label="Panels">
+              <option value="calculator">Calculator</option>
+              <option value="movableCompass">Compass (movable, draw arcs)</option>
+              <option value="timer">Timer</option>
+            </optgroup>
+            <optgroup label="Drawings">
+              {TOOL_TEMPLATES.map((t) => (
+                <option key={t.key} value={t.key}>
+                  {t.label}
+                </option>
+              ))}
+            </optgroup>
           </select>
           <button type="button" className="button button--ghost" onClick={clearPage} aria-label="Clear page" title="Clear page">
             <Icon name="trash" />
@@ -665,18 +678,11 @@ export default function Whiteboard() {
           boardWidth={size.width}
           boardHeight={size.height}
           onClose={() => setCompassOpen(false)}
-          onDraw={(cx, cy, radius) =>
-            edit((d) =>
-              addItem(d, {
-                kind: 'shape',
-                id: createId(),
-                shape: 'ellipse',
-                style,
-                from: { x: cx - radius, y: cy - radius },
-                to: { x: cx + radius, y: cy + radius },
-              }),
-            )
-          }
+          onDrawArc={(cx, cy, radius, angles) => {
+            // The swept angles become points on the circle, then one stroke with the current ink and width.
+            const points = angles.map((a) => ({ x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) }));
+            edit((d) => addItem(d, { kind: 'stroke', id: createId(), style, highlighter: false, points }));
+          }}
         />
       )}
       <canvas

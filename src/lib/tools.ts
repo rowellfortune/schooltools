@@ -11,7 +11,7 @@ export const TOOL_TEMPLATES: { key: ToolTemplate; label: string }[] = [
   { key: 'ruler', label: 'Ruler' },
   { key: 'protractor', label: 'Protractor' },
   { key: 'numberLine', label: 'Number line' },
-  { key: 'compass', label: 'Compass' },
+  { key: 'compass', label: 'Compass drawing' },
   { key: 'graphSheet', label: 'Graph sheet' },
 ];
 

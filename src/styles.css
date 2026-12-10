@@ -869,14 +869,12 @@ textarea {
   border-color: #3b4658;
 }
 
-/* Floating compass on the board: a light panel with a metal drawing and a dark title bar. */
+/* Floating compass on the board. The body is transparent, so the board shows through.
+   Only the title bar, the metal drawing and the buttons catch the pointer. */
 .compass-float {
   position: absolute;
-  background: #fbfaf6;
-  border: 1px solid #1a1d21;
-  border-radius: 14px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
   z-index: 5;
 }
 
@@ -886,7 +884,8 @@ textarea {
   align-items: center;
   height: 34px;
   padding: 0 12px;
-  background: linear-gradient(180deg, #4a4f56 0%, #2e3339 100%);
+  border-radius: 12px 12px 0 0;
+  background: rgba(46, 51, 57, 0.85);
   color: #e9ece8;
   font-size: 0.75rem;
   font-weight: 600;
@@ -895,6 +894,7 @@ textarea {
   cursor: move;
   user-select: none;
   touch-action: none;
+  pointer-events: auto;
 }
 
 .compass-float__close {
@@ -910,35 +910,47 @@ textarea {
   display: block;
   touch-action: none;
   user-select: none;
-  background:
-    radial-gradient(circle at 1px 1px, #d9d6cc 1px, transparent 1.5px) 0 0 / 18px 18px,
-    #fbfaf6;
+  overflow: visible;
+  pointer-events: none;
 }
 
 .compass-float__actions {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px 12px;
-  border-top: 1px solid #e3e0d6;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 0 0 12px 12px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.compass-float__modes {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.compass-float__mode {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #c9d1d4;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1d2b2f;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compass-float__mode[aria-pressed='true'] {
+  border-color: #005e61;
+  background: #005e61;
+  color: #ffffff;
 }
 
 .compass-float__hint {
   font-size: 0.72rem;
-  color: #5d6b6f;
+  color: #3d4a50;
   line-height: 1.3;
-}
-
-.compass-float__draw {
-  flex: none;
-  padding: 7px 12px;
-  border: none;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #2f8f93 0%, #005e61 100%);
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
 }

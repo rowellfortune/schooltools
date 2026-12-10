@@ -673,11 +673,73 @@ textarea {
 /* Board stage: positions the floating calculator over the canvas. */
 .wb-stage {
   position: relative;
+  text-align: center;
+}
+
+/* Book page: the canvas sits on a sheet with a binding shadow on the left, stacked page edges
+   underneath and a folio number. The shell shrinks to the canvas, so the page keeps its proportions. */
+.book-page {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  margin: 0 0 34px;
+  border-radius: 3px 6px 6px 3px;
+  /* Stacked page edges: thin offset layers show the sheets under this one. */
+  box-shadow:
+    1px 1px 0 #d9d2bf,
+    2px 2px 0 #cfc7b2,
+    3px 3px 0 #d9d2bf,
+    4px 4px 0 #c4bca6,
+    0 10px 22px rgba(20, 24, 30, 0.22);
+}
+
+/* Dark papers get a deeper shadow so the frame still reads on a dark card. */
+.book-page[data-paper='dark'] {
+  box-shadow:
+    1px 1px 0 #1b2029,
+    2px 2px 0 #151a22,
+    3px 3px 0 #1b2029,
+    4px 4px 0 #10141a,
+    0 10px 26px rgba(0, 0, 0, 0.55);
+}
+
+/* The binding: a soft shadow that falls from the spine into the page, on the left edge. */
+.book-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 28px;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, rgba(40, 30, 15, 0.28) 0%, rgba(40, 30, 15, 0.1) 45%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Folio: the page number sits centred under the page, like a printed book. */
+.book-page__number {
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  transform: translateX(-50%);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* The canvas keeps the page edge, so the frame adds no border of its own. */
+.book-page .wb-canvas {
+  border-radius: 3px 6px 6px 3px;
+  border-color: #c9c1ab;
 }
 
 /* Floating calculator on the board. Its title bar is the drag handle. */
 .calc-float {
   position: absolute;
+  text-align: left;
   width: 340px;
   background: linear-gradient(180deg, #4a4f56 0%, #2e3339 100%);
   border: 1px solid #1a1d21;

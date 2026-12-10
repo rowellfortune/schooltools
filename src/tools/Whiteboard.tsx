@@ -727,24 +727,28 @@ export default function Whiteboard() {
           }}
         />
       )}
-      <canvas
-        ref={canvasRef}
-        className="wb-canvas"
-        width={size.width}
-        height={size.height}
-        aria-label="Whiteboard drawing area"
-        role="img"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        style={{
-          touchAction: fingerDraws ? 'none' : 'pan-y',
-          cursor: tool === 'select' ? 'move' : undefined,
-          aspectRatio: `${size.width} / ${size.height}`,
-          ...(isPortrait ? { height: '75vh', width: 'auto', maxWidth: '100%' } : {}),
-        }}
-      />
+      {/* The book page frame adds the binding shadow, stacked page edges and page number around the canvas. */}
+      <div className="book-page" data-paper={PAPER_STYLES[page.paper].dark ? 'dark' : 'light'}>
+        <canvas
+          ref={canvasRef}
+          className="wb-canvas"
+          width={size.width}
+          height={size.height}
+          aria-label="Whiteboard drawing area"
+          role="img"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          style={{
+            touchAction: fingerDraws ? 'none' : 'pan-y',
+            cursor: tool === 'select' ? 'move' : undefined,
+            aspectRatio: `${size.width} / ${size.height}`,
+            ...(isPortrait ? { height: '75vh', width: 'auto', maxWidth: '100%' } : {}),
+          }}
+        />
+        <span className="book-page__number" aria-hidden="true">{doc.current + 1}</span>
+      </div>
       </div>
 
       {aboutOpen && (

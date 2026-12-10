@@ -663,26 +663,6 @@ export default function Whiteboard() {
           <button type="button" className="button" onClick={exportPng} aria-label="Save as PNG" title="Save as PNG">
             <Icon name="download" />
           </button>
-          <button
-            type="button"
-            className="button"
-            onClick={() => setCalcOpen((open) => !open)}
-            aria-pressed={calcOpen}
-            aria-label="Calculator"
-            title="Show or hide the calculator on the board"
-          >
-            <Icon name="calc" />
-          </button>
-          <button
-            type="button"
-            className="button"
-            onClick={() => setCompassOpen((open) => !open)}
-            aria-pressed={compassOpen}
-            aria-label="Compass"
-            title="Show or hide the compass on the board"
-          >
-            <Icon name="compass" />
-          </button>
         </div>
 
         <span className="wb-sep" aria-hidden="true" />

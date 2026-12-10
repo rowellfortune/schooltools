@@ -1,0 +1,48 @@
+// Icon set for the whiteboard toolbar. Simple outline icons drawn with SVG strokes.
+import type { ReactNode } from 'react';
+
+// Every icon the toolbar can show.
+export type IconName =
+  | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text'
+  | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more';
+
+// The drawing for each icon, in a 24 by 24 box.
+const PATHS: Record<IconName, ReactNode> = {
+  undo: (<><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>),
+  redo: (<><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" /></>),
+  pen: (<><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></>),
+  marker: (<><path d="M9 11l-6 6v3h9l3-3" /><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4" /></>),
+  eraser: (<><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21" /><path d="M22 21H7" /></>),
+  line: (<path d="M5 19 19 5" />),
+  arrow: (<><path d="M5 19 19 5" /><path d="M9 5h10v10" /></>),
+  rect: (<rect x="4" y="5" width="16" height="14" rx="1" />),
+  ellipse: (<ellipse cx="12" cy="12" rx="9" ry="7" />),
+  text: (<><path d="M4 7V4h16v3" /><path d="M12 4v16" /><path d="M9 20h6" /></>),
+  chevronLeft: (<path d="m15 18-6-6 6-6" />),
+  chevronRight: (<path d="m9 18 6-6-6-6" />),
+  plus: (<path d="M12 5v14M5 12h14" />),
+  trash: (<><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></>),
+  download: (<><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></>),
+  more: (<><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>),
+};
+
+// Draw one icon. It is decorative: the button around it carries the accessible name.
+export default function Icon({ name }: { name: IconName }) {
+  return (
+    <svg
+      className="icon"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {PATHS[name]}
+    </svg>
+  );
+}

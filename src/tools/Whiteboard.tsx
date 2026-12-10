@@ -13,14 +13,12 @@ import {
   clearCurrentPage,
   commit,
   commitStep,
-  createDoc,
   createHistory,
   eraseAt,
   extendItem,
   goToPage,
   inkForPaper,
   isEmptyItem,
-  parseDoc,
   redo,
   setPaper,
   addItems,
@@ -36,11 +34,10 @@ import {
   type Tool,
 } from '../lib/whiteboard';
 import { createId } from '../lib/ids';
+import { activeBoard, addBoard, deleteBoard, loadLibrary, renameBoard, saveLibrary, selectBoard, setActiveDoc, type BoardLibrary } from '../lib/boards';
+import Icon, { type IconName } from './Icon';
 import { TOOL_TEMPLATES, buildTemplate, type ToolTemplate } from '../lib/tools';
 import { paintPage } from './whiteboardPaint';
-
-// Local storage key. Bump the version suffix if the saved format ever changes.
-const STORAGE_KEY = 'schooltools.whiteboard.v1';
 
 // Toolbar tools in display order.
 const TOOLS: { key: Tool; label: string }[] = [
@@ -58,16 +55,16 @@ const TOOLS: { key: Tool; label: string }[] = [
 // Light ink sits second so it is easy to find for dark boards.
 const COLORS = [INK_DARK, INK_LIGHT, '#b3261e', '#1565c0', '#2e7d32', '#f9a825'];
 
-// Short visible text for the toolbar. The full name stays available as the accessible label.
-const SHORT_TOOL_LABELS: Record<Tool, string> = {
-  pen: 'Pen',
-  highlighter: 'Marker',
-  eraser: 'Erase',
-  line: 'Line',
-  arrow: 'Arrow',
-  rect: 'Box',
-  ellipse: 'Oval',
-  text: 'Text',
+// Icon for each drawing tool. The full tool name stays as the accessible label.
+const TOOL_ICONS: Record<Tool, IconName> = {
+  pen: 'pen',
+  highlighter: 'marker',
+  eraser: 'eraser',
+  line: 'line',
+  arrow: 'arrow',
+  rect: 'rect',
+  ellipse: 'ellipse',
+  text: 'text',
 };
 
 // State kept while the pointer is down: what is being drawn and the document before the gesture.
@@ -75,25 +72,6 @@ interface DragState {
   base: Doc;
   erasing: boolean;
   item: Item | null;
-}
-
-// Read the saved board from local storage. Returns a fresh board if none is usable.
-function loadSavedDoc(): Doc {
-  try {
-    return parseDoc(localStorage.getItem(STORAGE_KEY)) ?? createDoc();
-  } catch {
-    // Storage can be blocked (private mode or disabled cookies). Start blank instead of crashing.
-    return createDoc();
-  }
-}
-
-// Save the board to local storage. A full or blocked store must not break drawing.
-function saveDoc(doc: Doc): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
-  } catch (error) {
-    console.warn('whiteboard: could not save board', error);
-  }
 }
 
 // Convert a pointer event into board units, so drawing lines up however the canvas is scaled.
@@ -108,7 +86,9 @@ function toBoardPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
 // Render the toolbar, the canvas and the page controls. Owns all whiteboard state.
 export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: () => void }) {
   // Undo history around the document on screen. Loaded once from storage.
-  const [history, setHistory] = useState<History>(() => createHistory(loadSavedDoc()));
+  // All boards, and which one is on screen. History is tracked for the active board only.
+  const [library, setLibrary] = useState<BoardLibrary>(() => loadLibrary());
+  const [history, setHistory] = useState<History>(() => createHistory(activeBoard(library).doc));
   const [tool, setTool] = useState<Tool>('pen');
   const [style, setStyle] = useState<Style>({ color: COLORS[0], width: 4 });
   // The item currently being drawn, shown live before the pointer is released.
@@ -135,10 +115,13 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
     return () => document.removeEventListener('fullscreenchange', sync);
   }, []);
 
-  // Save after every change, so a refresh keeps the board.
+  // Copy the page edits into the active board, then save the whole library after every change.
   useEffect(() => {
-    saveDoc(doc);
+    setLibrary((current) => setActiveDoc(current, doc));
   }, [doc]);
+  useEffect(() => {
+    saveLibrary(library);
+  }, [library]);
 
   // Repaint whenever the page or the in-progress draft changes.
   useEffect(() => {
@@ -273,6 +256,29 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
     if (window.confirm('Clear everything on this page?')) edit(clearCurrentPage);
   };
 
+  // Load another board, or a new one, into the editor. Undo history starts fresh for that board.
+  const showBoard = (next: BoardLibrary) => {
+    setLibrary(next);
+    setHistory(createHistory(activeBoard(next).doc));
+    setDraft(null);
+  };
+  const switchBoard = (id: string) => showBoard(selectBoard(library, id));
+  const newBoardAction = () => {
+    showBoard(addBoard(library));
+    setMenuOpen(false);
+  };
+  // Rename the board on screen. Cancelling the prompt leaves the name alone.
+  const renameBoardAction = () => {
+    const name = window.prompt('Board name:', activeBoard(library).name);
+    if (name !== null) setLibrary((current) => renameBoard(current, current.activeId, name));
+    setMenuOpen(false);
+  };
+  // Delete the board on screen after a confirmation. The last board is cleared instead.
+  const deleteBoardAction = () => {
+    if (window.confirm(`Delete "${activeBoard(library).name}"?`)) showBoard(deleteBoard(library, library.activeId));
+    setMenuOpen(false);
+  };
+
   // Enter or leave full screen for the whole whiteboard card.
   const toggleFullscreen = () => {
     const el = sectionRef.current;
@@ -320,11 +326,11 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
       {!toolbarHidden && (
       <div className="wb-bar" role="toolbar" aria-label="Whiteboard tools">
         <div className="wb-group">
-          <button type="button" className="button" onClick={() => setHistory(undo)} disabled={history.past.length === 0} title="Undo (Ctrl+Z)">
-            Undo
+          <button type="button" className="button" onClick={() => setHistory(undo)} disabled={history.past.length === 0} title="Undo (Ctrl+Z)" aria-label="Undo">
+            <Icon name="undo" />
           </button>
-          <button type="button" className="button" onClick={() => setHistory(redo)} disabled={history.future.length === 0} title="Redo (Ctrl+Shift+Z)">
-            Redo
+          <button type="button" className="button" onClick={() => setHistory(redo)} disabled={history.future.length === 0} title="Redo (Ctrl+Shift+Z)" aria-label="Redo">
+            <Icon name="redo" />
           </button>
         </div>
 
@@ -341,7 +347,7 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
               title={t.label}
               onClick={() => setTool(t.key)}
             >
-              {SHORT_TOOL_LABELS[t.key]}
+              <Icon name={TOOL_ICONS[t.key]} />
             </button>
           ))}
         </div>
@@ -375,18 +381,33 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
 
         <span className="wb-sep" aria-hidden="true" />
 
+        <div className="wb-group">
+          <select value={library.activeId} aria-label="Board" title="Board" onChange={(e) => switchBoard(e.target.value)}>
+            {library.boards.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="button" aria-label="New board" title="New board" onClick={newBoardAction}>
+            <Icon name="plus" />
+          </button>
+        </div>
+
+        <span className="wb-sep" aria-hidden="true" />
+
         <div className="wb-group" role="group" aria-label="Pages">
-          <button type="button" className="button" onClick={() => moveToPage(-1)} disabled={doc.current === 0} aria-label="Previous page">
-            ‹
+          <button type="button" className="button" onClick={() => moveToPage(-1)} disabled={doc.current === 0} aria-label="Previous page" title="Previous page">
+            <Icon name="chevronLeft" />
           </button>
           <span className="page-count">
             {doc.current + 1} / {doc.pages.length}
           </span>
-          <button type="button" className="button" onClick={() => moveToPage(1)} disabled={doc.current === doc.pages.length - 1} aria-label="Next page">
-            ›
+          <button type="button" className="button" onClick={() => moveToPage(1)} disabled={doc.current === doc.pages.length - 1} aria-label="Next page" title="Next page">
+            <Icon name="chevronRight" />
           </button>
-          <button type="button" className="button" onClick={() => edit(addPage)}>
-            Add page
+          <button type="button" className="button" onClick={() => edit(addPage)} aria-label="Add page" title="Add page">
+            <Icon name="plus" />
           </button>
         </div>
 
@@ -415,19 +436,19 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
               </option>
             ))}
           </select>
-          <button type="button" className="button button--ghost" onClick={clearPage}>
-            Clear page
+          <button type="button" className="button button--ghost" onClick={clearPage} aria-label="Clear page" title="Clear page">
+            <Icon name="trash" />
           </button>
-          <button type="button" className="button" onClick={exportPng}>
-            Save as PNG
+          <button type="button" className="button" onClick={exportPng} aria-label="Save as PNG" title="Save as PNG">
+            <Icon name="download" />
           </button>
         </div>
 
         <span className="wb-sep" aria-hidden="true" />
 
         <div className="wb-group wb-menu">
-          <button type="button" className="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
-            More ▾
+          <button type="button" className="button" aria-haspopup="menu" aria-expanded={menuOpen} aria-label="More options" title="More options" onClick={() => setMenuOpen((open) => !open)}>
+            <Icon name="more" />
           </button>
           {menuOpen && (
             <div className="wb-menu__panel" role="menu" aria-label="More options">
@@ -436,6 +457,15 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
                   Who’s next? Name picker
                 </button>
               )}
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={newBoardAction}>
+                New board
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={renameBoardAction}>
+                Rename board
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={deleteBoardAction}>
+                Delete board
+              </button>
               <button type="button" role="menuitem" className="wb-menu__item" onClick={exportBoard}>
                 Export board (file)
               </button>

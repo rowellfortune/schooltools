@@ -510,3 +510,17 @@ textarea {
 .wb-about p {
   margin: 0 0 12px;
 }
+
+/* Icon buttons: square, centred, with the icon sized to the text line height. */
+.wb-bar .button:has(.icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+}
+
+.wb-bar .icon {
+  display: block;
+}

@@ -1,5 +1,5 @@
 // Scientific calculator tab. Keys build an expression, and '=' evaluates it with the pure parser in lib/calc.ts.
-import { useEffect, useReducer } from 'react';
+import { useEffect, useReducer, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { CalcError, evaluate, formatResult, type AngleMode } from '../lib/calc';
 
 // Kinds of text a key can add. They decide what happens when a key follows '='.
@@ -213,5 +213,65 @@ export default function Calculator({ active }: CalculatorProps) {
 
       <p className="calc__hint">Keyboard: digits, + - * /, ^, brackets, Enter for =, Backspace for DEL, Escape for AC.</p>
     </section>
+  );
+}
+
+// Props for the floating calculator shown on top of the whiteboard.
+interface FloatingCalculatorProps {
+  onClose: () => void;
+}
+
+// Keep a number between a lowest and highest value.
+function clamp(value: number, low: number, high: number): number {
+  return Math.min(Math.max(value, low), high);
+}
+
+// A calculator panel that sits on top of the board and moves when its title bar is dragged.
+// It stays inside the board area, which is its parent element.
+export function FloatingCalculator({ onClose }: FloatingCalculatorProps) {
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const [pos, setPos] = useState({ x: 24, y: 24 });
+  // Pointer state while the title bar is held: where the drag started and where the panel was.
+  const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
+
+  // Start a drag on the title bar. Clicks on the close button are left alone.
+  const onBarDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('button')) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { startX: event.clientX, startY: event.clientY, originX: pos.x, originY: pos.y };
+  };
+
+  // Move the panel with the pointer, kept inside the board so it cannot be lost off screen.
+  const onBarMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    const panel = panelRef.current;
+    const stage = panel?.parentElement;
+    if (!drag || !panel || !stage) return;
+    const maxX = Math.max(0, stage.clientWidth - panel.offsetWidth);
+    const maxY = Math.max(0, stage.clientHeight - panel.offsetHeight);
+    setPos({
+      x: clamp(drag.originX + event.clientX - drag.startX, 0, maxX),
+      y: clamp(drag.originY + event.clientY - drag.startY, 0, maxY),
+    });
+  };
+
+  // End the drag and release the pointer.
+  const onBarUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  return (
+    <div ref={panelRef} className="calc-float" style={{ left: pos.x, top: pos.y }} role="dialog" aria-label="Calculator">
+      <div className="calc-float__bar" onPointerDown={onBarDown} onPointerMove={onBarMove} onPointerUp={onBarUp} onPointerCancel={onBarUp}>
+        <span>Calculator</span>
+        <button type="button" className="calc-float__close" onClick={onClose} aria-label="Close calculator">
+          ×
+        </button>
+      </div>
+      <Calculator active />
+    </div>
   );
 }

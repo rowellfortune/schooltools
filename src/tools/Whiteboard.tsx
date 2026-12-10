@@ -41,6 +41,7 @@ import { activeBoard, addBoard, deleteBoard, loadLibrary, renameBoard, saveLibra
 import Icon, { type IconName } from './Icon';
 import { TOOL_TEMPLATES, buildTemplate, type ToolTemplate } from '../lib/tools';
 import { paintPage } from './whiteboardPaint';
+import { FloatingCalculator } from './Calculator';
 
 // Toolbar tools in display order.
 const TOOLS: { key: Tool; label: string }[] = [
@@ -110,6 +111,8 @@ export default function Whiteboard() {
   const [fingerDraws, setFingerDraws] = useState(true);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  // Whether the calculator panel is shown on top of the board.
+  const [calcOpen, setCalcOpen] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -477,6 +480,16 @@ export default function Whiteboard() {
           <button type="button" className="button" onClick={exportPng} aria-label="Save as PNG" title="Save as PNG">
             <Icon name="download" />
           </button>
+          <button
+            type="button"
+            className="button"
+            onClick={() => setCalcOpen((open) => !open)}
+            aria-pressed={calcOpen}
+            aria-label="Calculator"
+            title="Show or hide the calculator on the board"
+          >
+            <Icon name="calc" />
+          </button>
         </div>
 
         <span className="wb-sep" aria-hidden="true" />
@@ -523,6 +536,9 @@ export default function Whiteboard() {
       </div>
       )}
 
+      {/* The stage holds the board and the floating calculator, so the calculator can move over the board. */}
+      <div className="wb-stage">
+      {calcOpen && <FloatingCalculator onClose={() => setCalcOpen(false)} />}
       <canvas
         ref={canvasRef}
         className="wb-canvas"
@@ -536,6 +552,7 @@ export default function Whiteboard() {
         onPointerCancel={onPointerUp}
         style={{ touchAction: fingerDraws ? 'none' : 'pan-y', cursor: tool === 'select' ? 'move' : undefined }}
       />
+      </div>
 
       {aboutOpen && (
         <div className="wb-about" role="dialog" aria-label="About the whiteboard">

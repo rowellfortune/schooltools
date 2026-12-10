@@ -55,23 +55,27 @@ body {
   display: none !important;
 }
 
-/* Calculator: a screen above a five-column keypad, centred on the page. */
+/* Calculator: a handheld body with a green LCD screen and raised keys. */
 .calc {
-  max-width: 420px;
+  max-width: 400px;
   margin: 8px auto 0;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  padding: 18px 18px 14px;
+  background: linear-gradient(180deg, #4a4f56 0%, #2e3339 100%);
+  border: 1px solid #1a1d21;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #e9ece8;
 }
 
 .calc__screen {
-  min-height: 96px;
+  min-height: 92px;
   margin-bottom: 16px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: #e8efe9;
-  color: var(--text);
+  padding: 10px 14px;
+  border: 3px solid #1b1f23;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #c9d8b8 0%, #b6c8a5 100%);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+  color: #1c2818;
   text-align: right;
   overflow-x: auto;
 }
@@ -79,14 +83,14 @@ body {
 .calc__expr {
   min-height: 1.4em;
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 1rem;
-  color: var(--muted);
+  font-size: 0.95rem;
+  color: #3d4a36;
   white-space: pre;
 }
 
 .calc__result {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
-  font-size: 2rem;
+  font-size: 1.9rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -94,44 +98,60 @@ body {
 .calc__keys {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  gap: 9px 8px;
 }
 
+/* Base key: a light raised button with a visible bottom edge. */
 .calc-key {
-  min-height: 48px;
-  border: 1px solid var(--border);
+  min-height: 46px;
+  border: none;
   border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
+  background: linear-gradient(180deg, #f4f3ee 0%, #dcdbd3 100%);
+  color: #22262a;
   font: inherit;
   font-size: 1rem;
+  box-shadow: 0 3px 0 #9d9c93, 0 4px 6px rgba(0, 0, 0, 0.3);
   cursor: pointer;
+  transition: transform 60ms ease, box-shadow 60ms ease;
 }
 
-.calc-key:hover {
-  border-color: var(--accent);
+.calc-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #9d9c93, 0 2px 3px rgba(0, 0, 0, 0.3);
 }
 
+.calc-key:focus-visible {
+  outline: 2px solid #7fd0d4;
+  outline-offset: 2px;
+}
+
+/* Function keys are dark, like the secondary keys on a handheld. */
 .calc-key--fn {
-  font-size: 0.9rem;
+  background: linear-gradient(180deg, #5b626a 0%, #434a51 100%);
+  color: #e9ece8;
+  font-size: 0.85rem;
+  box-shadow: 0 3px 0 #2a2f34, 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .calc-key--util {
-  background: #f3efe4;
-  font-size: 0.85rem;
+  background: linear-gradient(180deg, #7a8087 0%, #5d636a 100%);
+  color: #f5f5f0;
+  font-size: 0.8rem;
   font-weight: 600;
+  box-shadow: 0 3px 0 #3c4147, 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .calc-key--op {
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: linear-gradient(180deg, #e8cb78 0%, #c9a84e 100%);
+  color: #2a2110;
+  box-shadow: 0 3px 0 #8f7530, 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .calc-key--eq {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: linear-gradient(180deg, #2f8f93 0%, #005e61 100%);
   color: #ffffff;
-  font-size: 1.4rem;
+  font-size: 1.3rem;
+  box-shadow: 0 3px 0 #003a3c, 0 4px 6px rgba(0, 0, 0, 0.3);
 }
 
 .calc-key--tall {
@@ -144,8 +164,8 @@ body {
 
 .calc__hint {
   margin: 14px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
+  font-size: 0.75rem;
+  color: #9aa2a8;
 }
 
 .view > .tool {
@@ -648,4 +668,54 @@ textarea {
 
 .wb-bar .icon {
   display: block;
+}
+
+/* Board stage: positions the floating calculator over the canvas. */
+.wb-stage {
+  position: relative;
+}
+
+/* Floating calculator on the board. Its title bar is the drag handle. */
+.calc-float {
+  position: absolute;
+  width: 340px;
+  background: linear-gradient(180deg, #4a4f56 0%, #2e3339 100%);
+  border: 1px solid #1a1d21;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  z-index: 5;
+}
+
+.calc-float__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px 0;
+  color: #cfd4d8;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.calc-float__close {
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  color: #cfd4d8;
+  cursor: pointer;
+}
+
+/* Inside the floating panel the calculator body is the panel itself. */
+.calc-float .calc {
+  margin: 0;
+  max-width: none;
+  padding: 10px 14px 14px;
+  background: none;
+  border: none;
+  border-radius: 0 0 18px 18px;
+  box-shadow: none;
 }

@@ -478,11 +478,17 @@ export function insertPage(doc: Doc, where: 'end' | 'below', paper: Paper, orien
   return { pages, current: insertAt };
 }
 
+// Gap from the bottom edge to a new protractor's pivot hole, in board units.
+const PROTRACTOR_START_MARGIN = 250;
+
 // Put a measuring tool in the middle of the page on screen. It starts unturned.
 export function addPlacedTool(doc: Doc, kind: PlacedKind): Doc {
   return updateCurrentPage(doc, (page) => {
     const size = pageSize(page);
-    const tool: PlacedTool = { id: createId(), kind, x: size.width / 2, y: size.height / 2, rotation: 0 };
+    // A protractor pivots on its hole at the flat edge, so its arc rises from the hole. Start the hole
+    // low enough that the arc and its knob fit on the page.
+    const y = kind === 'protractor' ? size.height - PROTRACTOR_START_MARGIN : size.height / 2;
+    const tool: PlacedTool = { id: createId(), kind, x: size.width / 2, y, rotation: 0 };
     return { ...page, tools: [...(page.tools ?? []), tool] };
   });
 }

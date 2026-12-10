@@ -28,6 +28,14 @@ interface Drag {
   offY: number;
 }
 
+// Transform for a placed tool. A protractor pivots on its centre hole, which sits on the flat edge
+// at the middle of its box. Its stored x and y are that hole, so the body is shifted up before turning.
+// A ruler pivots on its own centre, so its transform stays as before.
+function toolTransform(tool: PlacedTool, height: number): string {
+  const shift = tool.kind === 'protractor' ? -height / 2 : 0;
+  return `translate(${tool.x} ${tool.y}) rotate(${tool.rotation}) translate(0 ${shift})`;
+}
+
 // Keep a value inside a range, so a tool cannot be dragged off the board.
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -290,7 +298,7 @@ export function PlacedLayer({ tools, selectedId, onSelect, onDelete, boardWidth,
         const edgeY = (dir * size.height) / 2;
         const knobY = dir * (size.height / 2 + 70);
         return (
-          <g key={tool.id} transform={`translate(${tool.x} ${tool.y}) rotate(${tool.rotation})`}>
+          <g key={tool.id} transform={toolTransform(tool, size.height)}>
             <g
               className="placed-tool"
               onPointerDown={(e) => begin(e, tool, 'move')}

@@ -4,7 +4,7 @@ import { createId } from './ids';
 import { BOARD_HEIGHT, BOARD_WIDTH, type Item, type Point, type Style } from './whiteboard';
 
 // The templates a student can insert from the Tools menu.
-export type ToolTemplate = 'ruler' | 'protractor' | 'numberLine' | 'compass';
+export type ToolTemplate = 'ruler' | 'protractor' | 'numberLine' | 'compass' | 'graphSheet';
 
 // Labels for the Tools menu, in display order.
 export const TOOL_TEMPLATES: { key: ToolTemplate; label: string }[] = [
@@ -12,6 +12,7 @@ export const TOOL_TEMPLATES: { key: ToolTemplate; label: string }[] = [
   { key: 'protractor', label: 'Protractor' },
   { key: 'numberLine', label: 'Number line' },
   { key: 'compass', label: 'Compass' },
+  { key: 'graphSheet', label: 'Graph sheet' },
 ];
 
 // Where each template lands by default. Positions are spread out so inserted tools do not overlap.
@@ -20,6 +21,7 @@ export const TEMPLATE_CENTRES: Record<ToolTemplate, Point> = {
   numberLine: { x: 800, y: 400 },
   protractor: { x: 800, y: 720 },
   compass: { x: 1340, y: 650 },
+  graphSheet: { x: 800, y: 500 },
 };
 
 // Build a straight line item between two points.
@@ -54,7 +56,58 @@ export function buildTemplate(kind: ToolTemplate, style: Style, centre: Point = 
       return buildNumberLine(style, centre);
     case 'compass':
       return buildCompass(style, centre);
+    case 'graphSheet':
+      return buildGraphSheet(style, centre);
   }
+}
+
+// A coordinate graph sheet: 50 board units per square, x from -8 to 8, y from -5 to 5.
+// Faint squares sit under darker axes with a tick and label on every whole number.
+export function buildGraphSheet(style: Style, centre: Point): Item[] {
+  const scale = 50;
+  const xMax = 8;
+  const yMax = 5;
+  const width = xMax * 2 * scale;
+  const height = yMax * 2 * scale;
+  const left = centre.x - width / 2;
+  const top = centre.y - height / 2;
+  const originX = centre.x;
+  const originY = centre.y;
+
+  // Faint squares use a light colour and thin line so they stay in the background.
+  const gridStyle: Style = { color: '#cfd8dc', width: 1 };
+  const items: Item[] = [];
+  for (let i = -xMax; i <= xMax; i++) {
+    const x = originX + i * scale;
+    items.push(lineItem({ x, y: top }, { x, y: top + height }, gridStyle));
+  }
+  for (let j = -yMax; j <= yMax; j++) {
+    const y = originY - j * scale;
+    items.push(lineItem({ x: left, y }, { x: left + width, y }, gridStyle));
+  }
+
+  // Axes use the chosen style so they stand out from the squares.
+  items.push(lineItem({ x: left, y: originY }, { x: left + width, y: originY }, style));
+  items.push(lineItem({ x: originX, y: top }, { x: originX, y: top + height }, style));
+
+  // Tick marks and labels for each whole number. The origin is left unlabelled to avoid clutter.
+  for (let i = -xMax; i <= xMax; i++) {
+    if (i === 0) continue;
+    const x = originX + i * scale;
+    items.push(lineItem({ x, y: originY - 6 }, { x, y: originY + 6 }, style));
+    items.push(labelItem({ x: x - 8, y: originY + 28 }, String(i), style.color, 20));
+  }
+  for (let j = -yMax; j <= yMax; j++) {
+    if (j === 0) continue;
+    const y = originY - j * scale;
+    items.push(lineItem({ x: originX - 6, y }, { x: originX + 6, y }, style));
+    items.push(labelItem({ x: originX + 12, y: y + 7 }, String(j), style.color, 20));
+  }
+
+  // Axis names at the arrow ends of each axis.
+  items.push(labelItem({ x: left + width - 16, y: originY - 10 }, 'x', style.color, 18));
+  items.push(labelItem({ x: originX + 10, y: top + 14 }, 'y', style.color, 18));
+  return items;
 }
 
 // A 800 by 80 ruler with ticks every 10 units, longer ticks every 50 and 100, and labels in centimetres.

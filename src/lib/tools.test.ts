@@ -51,6 +51,18 @@ describe('tool templates', () => {
     expect(items.some((item) => item.kind === 'shape' && item.shape === 'ellipse')).toBe(true);
   });
 
+  // The graph sheet must label both axes from -8 to 8 and -5 to 5, and name x and y.
+  it('labels the graph sheet axes', () => {
+    const labels = buildTemplate('graphSheet', style, { x: BOARD_WIDTH / 2, y: BOARD_HEIGHT / 2 })
+      .flatMap((item) => (item.kind === 'text' ? [item.text] : []));
+    expect(labels).toContain('-8');
+    expect(labels).toContain('8');
+    expect(labels).toContain('-5');
+    expect(labels).toContain('5');
+    expect(labels).not.toContain('0');
+    expect(labels).toEqual(expect.arrayContaining(['x', 'y']));
+  });
+
   // Inserting a template must append items in order and keep the existing drawing.
   it('appends template items after existing items on the page', () => {
     const doc = createDoc();

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 // Every icon the toolbar can show.
 export type IconName =
   | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'move' | 'calc' | 'boards' | 'compass' | 'timer' | 'ruler' | 'protractor' | 'numberLine' | 'graph'
-  | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more';
+  | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more' | 'tools';
 
 // The drawing for each icon, in a 24 by 24 box.
 const PATHS: Record<IconName, ReactNode> = {
@@ -32,6 +32,7 @@ const PATHS: Record<IconName, ReactNode> = {
   plus: (<path d="M12 5v14M5 12h14" />),
   trash: (<><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /></>),
   download: (<><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></>),
+  tools: (<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />),
   more: (<><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>),
 };
 

@@ -625,12 +625,12 @@ export default function Whiteboard() {
             ))}
           </select>
           <div className="pg-menu-wrap" ref={insertRef}>
-            <button type="button" className="button insert-trigger" onClick={() => setInsertOpen((open) => !open)} aria-haspopup="menu" aria-expanded={insertOpen} aria-label="Insert a tool" title="Insert a tool">
-              <Icon name="plus" />
-              <span>Insert</span>
+            <button type="button" className="button insert-trigger" onClick={() => setInsertOpen((open) => !open)} aria-haspopup="menu" aria-expanded={insertOpen} aria-label="Tools" title="Tools">
+              <Icon name="tools" />
+              <span>Tools</span>
             </button>
             {insertOpen && (
-              <div className="pg-menu pg-menu--left" role="menu" aria-label="Insert a tool">
+              <div className="pg-menu pg-menu--left" role="menu" aria-label="Tools">
                 <div className="pg-menu__heading">Panels</div>
                 {INSERT_PANELS.map((item) => (
                   <button key={item.id} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(item.id)}>

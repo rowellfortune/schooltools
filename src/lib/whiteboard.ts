@@ -6,6 +6,20 @@ import { createId } from './ids';
 export const BOARD_WIDTH = 1600;
 export const BOARD_HEIGHT = 1000;
 
+// Page orientation. Pages saved before orientation existed count as landscape.
+export type Orientation = 'landscape' | 'portrait';
+
+// Drawing size in board units for each orientation. Portrait swaps width and height.
+export const PAGE_SIZES: Record<Orientation, { width: number; height: number }> = {
+  landscape: { width: BOARD_WIDTH, height: BOARD_HEIGHT },
+  portrait: { width: BOARD_HEIGHT, height: BOARD_WIDTH },
+};
+
+// Drawing size of one page, using its orientation (landscape when none is saved).
+export function pageSize(page: { orientation?: Orientation }): { width: number; height: number } {
+  return PAGE_SIZES[page.orientation ?? 'landscape'];
+}
+
 // Distance in board units within which the eraser removes an item.
 export const ERASER_RADIUS = 24;
 
@@ -102,6 +116,7 @@ export type Item = StrokeItem | ShapeItem | TextItem;
 export interface Page {
   id: string;
   paper: Paper;
+  orientation?: Orientation;
   items: Item[];
 }
 
@@ -119,8 +134,8 @@ export interface History {
 }
 
 // Create a blank page with the given paper style.
-export function newPage(paper: Paper = 'grid'): Page {
-  return { id: createId(), paper, items: [] };
+export function newPage(paper: Paper = 'grid', orientation: Orientation = 'landscape'): Page {
+  return { id: createId(), paper, orientation, items: [] };
 }
 
 // Create a board with one empty page.
@@ -431,4 +446,12 @@ export function moveItems(doc: Doc, key: string, dx: number, dy: number): Doc {
     ...page,
     items: page.items.map((item) => (itemKey(item) === key ? translateItem(item, dx, dy) : item)),
   }));
+}
+
+// Insert a new page at the end of the board, or directly below the page on screen. The new page is shown.
+export function insertPage(doc: Doc, where: 'end' | 'below', paper: Paper, orientation: Orientation): Doc {
+  const insertAt = where === 'end' ? doc.pages.length : doc.current + 1;
+  const pages = [...doc.pages];
+  pages.splice(insertAt, 0, newPage(paper, orientation));
+  return { pages, current: insertAt };
 }

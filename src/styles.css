@@ -719,3 +719,152 @@ textarea {
   border-radius: 0 0 18px 18px;
   box-shadow: none;
 }
+
+/* Add-page menu, styled after the reference design: section headings, rows with icons, orientation cards and paper swatches. */
+.pg-menu-wrap {
+  position: relative;
+}
+
+.pg-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 310px;
+  padding: 8px 0;
+  background: #ffffff;
+  border: 1px solid #e3e3df;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  text-align: left;
+}
+
+.pg-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 16px;
+  border: none;
+  background: none;
+  color: #1d2b2f;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pg-menu__item:hover {
+  background: #f4f6f6;
+}
+
+.pg-menu__item .icon {
+  color: #2b3a3e;
+}
+
+.pg-menu__badge {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid #c9d1d4;
+  border-radius: 5px;
+  color: #5d6b6f;
+  font-size: 0.7rem;
+}
+
+.pg-menu__heading {
+  padding: 12px 16px 6px;
+  color: #7a868a;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pg-menu__sep {
+  height: 1px;
+  margin: 6px 0;
+  background: #ebebe7;
+}
+
+.pg-menu__orient {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+.pg-menu__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 10px;
+  border: 1px solid #d9dde0;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #7a868a;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pg-menu__card[aria-pressed='true'] {
+  border-color: #e0a050;
+  background: #fdf3e4;
+  color: #1d2b2f;
+}
+
+.pg-menu__shape {
+  display: block;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+
+.pg-menu__shape--landscape {
+  width: 40px;
+  height: 26px;
+}
+
+.pg-menu__shape--portrait {
+  width: 24px;
+  height: 36px;
+}
+
+/* Paper swatches: the pattern shows the paper, dark for chalkboards. */
+.pg-menu__swatch {
+  flex: none;
+  width: 36px;
+  height: 26px;
+  border: 1px solid #cfd5d8;
+  border-radius: 3px;
+  background-color: #ffffff;
+}
+
+.pg-menu__swatch--grid {
+  background-image: linear-gradient(#e3e8ea 1px, transparent 1px), linear-gradient(90deg, #e3e8ea 1px, transparent 1px);
+  background-size: 9px 9px;
+}
+
+.pg-menu__swatch--lined {
+  background-image: linear-gradient(#c9d6da 1px, transparent 1px);
+  background-size: 100% 7px;
+}
+
+.pg-menu__swatch--chalk {
+  background-color: #252d3a;
+  border-color: #3b4658;
+}
+
+.pg-menu__swatch--chalkGrid {
+  background-color: #252d3a;
+  background-image: linear-gradient(#3b4658 1px, transparent 1px), linear-gradient(90deg, #3b4658 1px, transparent 1px);
+  background-size: 9px 9px;
+  border-color: #3b4658;
+}
+
+.pg-menu__swatch--chalkLined {
+  background-color: #252d3a;
+  background-image: linear-gradient(#414c5f 1px, transparent 1px);
+  background-size: 100% 7px;
+  border-color: #3b4658;
+}

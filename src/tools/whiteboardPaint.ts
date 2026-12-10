@@ -1,8 +1,7 @@
 // Canvas drawing for the whiteboard. Turns the pure model into pixels.
 import {
-  BOARD_HEIGHT,
-  BOARD_WIDTH,
   PAPER_STYLES,
+  pageSize,
   shapeBounds,
   type Item,
   type Page,
@@ -13,19 +12,20 @@ import {
 // Draw one whole page: coloured background, paper lines, every item, then the in-progress draft.
 export function paintPage(ctx: CanvasRenderingContext2D, page: Page, draft: Item | null): void {
   const style = PAPER_STYLES[page.paper];
+  const { width, height } = pageSize(page);
 
   // Start from a clean sheet every time so old pixels never show through.
-  ctx.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+  ctx.clearRect(0, 0, width, height);
   ctx.fillStyle = style.background;
-  ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
+  ctx.fillRect(0, 0, width, height);
 
-  paintPaper(ctx, page.paper);
+  paintPaper(ctx, page.paper, width, height);
   for (const item of page.items) paintItem(ctx, item);
   if (draft) paintItem(ctx, draft);
 }
 
 // Draw the background lines for the chosen paper style.
-function paintPaper(ctx: CanvasRenderingContext2D, paper: Paper): void {
+function paintPaper(ctx: CanvasRenderingContext2D, paper: Paper, width: number, height: number): void {
   const style = PAPER_STYLES[paper];
   if (style.lines === 'none') return;
 
@@ -37,14 +37,14 @@ function paintPaper(ctx: CanvasRenderingContext2D, paper: Paper): void {
   // Grid needs vertical and horizontal lines. Lined paper needs horizontal lines only.
   const step = 40;
   if (style.lines === 'grid') {
-    for (let x = 0; x <= BOARD_WIDTH; x += step) {
+    for (let x = 0; x <= width; x += step) {
       ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, BOARD_HEIGHT);
+      ctx.lineTo(x + 0.5, height);
     }
   }
-  for (let y = step; y <= BOARD_HEIGHT; y += step) {
+  for (let y = step; y <= height; y += step) {
     ctx.moveTo(0, y + 0.5);
-    ctx.lineTo(BOARD_WIDTH, y + 0.5);
+    ctx.lineTo(width, y + 0.5);
   }
 
   ctx.stroke();

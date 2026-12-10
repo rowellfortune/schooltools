@@ -24,6 +24,7 @@ import {
   redo,
   setPaper,
   addItems,
+  deletePage,
   startItem,
   undo,
   type Doc,
@@ -105,7 +106,7 @@ function toBoardPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
 }
 
 // Render the toolbar, the canvas and the page controls. Owns all whiteboard state.
-export default function Whiteboard() {
+export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: () => void }) {
   // Undo history around the document on screen. Loaded once from storage.
   const [history, setHistory] = useState<History>(() => createHistory(loadSavedDoc()));
   const [tool, setTool] = useState<Tool>('pen');
@@ -113,11 +114,26 @@ export default function Whiteboard() {
   // The item currently being drawn, shown live before the pointer is released.
   const [draft, setDraft] = useState<Item | null>(null);
 
+  // Overflow menu, toolbar visibility, touch behaviour, About panel and full-screen state.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [toolbarHidden, setToolbarHidden] = useState(false);
+  const [fingerDraws, setFingerDraws] = useState(true);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
 
   const doc = history.present;
   const page = doc.pages[doc.current];
+
+  // Keep the Full screen menu label in step with the browser, including when Esc leaves full screen.
+  useEffect(() => {
+    const sync = () => setIsFullscreen(document.fullscreenElement !== null && document.fullscreenElement === sectionRef.current);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
 
   // Save after every change, so a refresh keeps the board.
   useEffect(() => {
@@ -172,6 +188,8 @@ export default function Whiteboard() {
 
   // Start a stroke, shape, erase or text action.
   const onPointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    // With Finger draws off, touch input is left alone so the page can scroll.
+    if (event.pointerType === 'touch' && !fingerDraws) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const p = toBoardPoint(event);
 
@@ -255,14 +273,51 @@ export default function Whiteboard() {
     if (window.confirm('Clear everything on this page?')) edit(clearCurrentPage);
   };
 
+  // Enter or leave full screen for the whole whiteboard card.
+  const toggleFullscreen = () => {
+    const el = sectionRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      void document.exitFullscreen().catch(() => undefined);
+    } else if (typeof el.requestFullscreen === 'function') {
+      void el.requestFullscreen().catch(() => undefined);
+    }
+    setMenuOpen(false);
+  };
+
+  // Download the whole board, every page, as a JSON file the student can keep.
+  const exportBoard = () => {
+    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'whiteboard-board.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    setMenuOpen(false);
+  };
+
+  // Delete the page on screen after a confirmation.
+  const deleteCurrentPage = () => {
+    if (window.confirm('Delete this page?')) edit(deletePage);
+    setMenuOpen(false);
+  };
+
   return (
-    <section className="tool" aria-labelledby="board-title">
+    <section ref={sectionRef} className="tool" aria-labelledby="board-title">
       <h2 id="board-title">Whiteboard</h2>
       <p className="hint">
         Draw with the pen, add shapes or text, and use pages for each part of a problem. Your
         board stays on this device. Press Ctrl+Z to undo.
       </p>
 
+      {toolbarHidden && (
+        <button type="button" className="button wb-show-toolbar" onClick={() => setToolbarHidden(false)}>
+          Show toolbar
+        </button>
+      )}
+
+      {!toolbarHidden && (
       <div className="wb-bar" role="toolbar" aria-label="Whiteboard tools">
         <div className="wb-group">
           <button type="button" className="button" onClick={() => setHistory(undo)} disabled={history.past.length === 0} title="Undo (Ctrl+Z)">
@@ -367,7 +422,46 @@ export default function Whiteboard() {
             Save as PNG
           </button>
         </div>
+
+        <span className="wb-sep" aria-hidden="true" />
+
+        <div className="wb-group wb-menu">
+          <button type="button" className="button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+            More ▾
+          </button>
+          {menuOpen && (
+            <div className="wb-menu__panel" role="menu" aria-label="More options">
+              {onOpenNamePicker && (
+                <button type="button" role="menuitem" className="wb-menu__item" onClick={() => { setMenuOpen(false); onOpenNamePicker(); }}>
+                  Who’s next? Name picker
+                </button>
+              )}
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={exportBoard}>
+                Export board (file)
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={() => { setToolbarHidden(true); setMenuOpen(false); }}>
+                Hide toolbar
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={() => { clearPage(); setMenuOpen(false); }}>
+                Clear current page
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={deleteCurrentPage}>
+                Delete current page
+              </button>
+              <button type="button" role="menuitemcheckbox" aria-checked={fingerDraws} className="wb-menu__item" onClick={() => setFingerDraws((on) => !on)}>
+                Finger draws {fingerDraws ? '(on)' : '(off: finger scrolls)'}
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={toggleFullscreen}>
+                {isFullscreen ? 'Exit full screen' : 'Full screen'}
+              </button>
+              <button type="button" role="menuitem" className="wb-menu__item" onClick={() => { setAboutOpen(true); setMenuOpen(false); }}>
+                About the whiteboard
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+      )}
 
       <canvas
         ref={canvasRef}
@@ -380,7 +474,18 @@ export default function Whiteboard() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        style={{ touchAction: fingerDraws ? 'none' : 'pan-y' }}
       />
+
+      {aboutOpen && (
+        <div className="wb-about" role="dialog" aria-label="About the whiteboard">
+          <p>
+            Pen, marker, shapes and text draw on the board. Ctrl+Z undoes and Ctrl+Shift+Z redoes.
+            Boards are saved in this browser only. Export a board to keep a copy.
+          </p>
+          <button type="button" className="button" onClick={() => setAboutOpen(false)}>Close</button>
+        </div>
+      )}
     </section>
   );
 }

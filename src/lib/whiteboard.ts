@@ -169,6 +169,13 @@ export function addPage(doc: Doc): Doc {
   return { pages, current: insertAt };
 }
 
+// Remove the page on screen. The last remaining page is cleared instead, so a board always has one page.
+export function deletePage(doc: Doc): Doc {
+  if (doc.pages.length === 1) return clearCurrentPage(doc);
+  const pages = doc.pages.filter((_, index) => index !== doc.current);
+  return { pages, current: Math.min(doc.current, pages.length - 1) };
+}
+
 // Move to the previous or next page. The index is clamped so it never leaves the list.
 export function goToPage(doc: Doc, delta: number): Doc {
   const next = Math.min(Math.max(0, doc.current + delta), doc.pages.length - 1);

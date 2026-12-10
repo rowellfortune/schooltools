@@ -49,7 +49,7 @@ export default function App() {
         {active === 'grades' && <GradeCalculator />}
         {active === 'picker' && <NamePicker />}
         {active === 'timer' && <CountdownTimer />}
-        {active === 'board' && <Whiteboard />}
+        {active === 'board' && <Whiteboard onOpenNamePicker={() => setActive('picker')} />}
       </main>
       <FloatingTimer />
     </div>

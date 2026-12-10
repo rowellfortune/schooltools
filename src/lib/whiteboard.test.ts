@@ -11,6 +11,7 @@ import {
   commitStep,
   createDoc,
   createHistory,
+  deletePage,
   distanceToSegment,
   eraseAt,
   extendItem,
@@ -36,6 +37,24 @@ function stroke(points: { x: number; y: number }[]): Item {
 }
 
 describe('pages', () => {
+  // Deleting the page on screen should show the next page, or the previous one at the end.
+  it('deletes the current page and keeps a valid index', () => {
+    const doc = addPage(addPage(createDoc()));
+    const middle = goToPage(doc, -1);
+    const after = deletePage(middle);
+    expect(after.pages).toHaveLength(2);
+    expect(after.current).toBe(1);
+    expect(deletePage(after).current).toBe(0);
+  });
+
+  // A board must always keep one page, so deleting the only page clears it.
+  it('clears instead of deleting the last page', () => {
+    const doc = addItem(createDoc(), { kind: 'stroke', id: 'k', style: { color: '#000', width: 2 }, highlighter: false, points: [{ x: 1, y: 1 }] });
+    const after = deletePage(doc);
+    expect(after.pages).toHaveLength(1);
+    expect(after.pages[0].items).toHaveLength(0);
+  });
+
   // A new board starts with one page on the grid style.
   it('creates a board with one page', () => {
     const doc = createDoc();

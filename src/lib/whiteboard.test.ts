@@ -1,6 +1,10 @@
 // Unit tests for the whiteboard model: pages, undo history, hit testing and saved-data parsing.
 import { describe, expect, it } from 'vitest';
 import {
+  INK_DARK,
+  INK_LIGHT,
+  PAPERS,
+  PAPER_STYLES,
   addItem,
   addPage,
   commit,
@@ -11,6 +15,7 @@ import {
   eraseAt,
   extendItem,
   goToPage,
+  inkForPaper,
   isEmptyItem,
   parseDoc,
   redo,
@@ -158,6 +163,41 @@ describe('drawing gestures', () => {
   it('returns null for tools that do not draw', () => {
     expect(startItem('eraser', { x: 0, y: 0 }, style)).toBeNull();
     expect(startItem('text', { x: 0, y: 0 }, style)).toBeNull();
+  });
+});
+
+describe('paper styles', () => {
+  // Every paper must have the fields the painter needs, so a new style cannot be half defined.
+  it('defines a background, line style and label for every paper', () => {
+    for (const paper of PAPERS) {
+      expect(PAPER_STYLES[paper].background).toMatch(/^#[0-9a-f]{6}$/);
+      expect(PAPER_STYLES[paper].label.length).toBeGreaterThan(0);
+    }
+    expect(PAPERS).toContain('black');
+    expect(PAPERS).toContain('chalkGrid');
+  });
+
+  // Moving onto a dark board should flip the default dark ink to light, and back again.
+  it('swaps the default ink when switching between light and dark paper', () => {
+    expect(inkForPaper(INK_DARK, 'black')).toBe(INK_LIGHT);
+    expect(inkForPaper(INK_LIGHT, 'grid')).toBe(INK_DARK);
+  });
+
+  // A colour the student picked on purpose must survive a paper change.
+  it('keeps a deliberately chosen colour when the paper changes', () => {
+    expect(inkForPaper('#b3261e', 'chalk')).toBe('#b3261e');
+  });
+
+  // Boards saved before dark papers existed must still open.
+  it('still opens boards saved with the original light papers', () => {
+    const raw = JSON.stringify({ pages: [{ id: 'a', paper: 'lined', items: [] }], current: 0 });
+    expect(parseDoc(raw)?.pages[0].paper).toBe('lined');
+  });
+
+  // A dark paper saved by this version must load back as the same paper.
+  it('round-trips a dark paper', () => {
+    const doc = setPaper(createDoc(), 'chalkLined');
+    expect(parseDoc(JSON.stringify(doc))?.pages[0].paper).toBe('chalkLined');
   });
 });
 

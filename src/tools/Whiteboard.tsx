@@ -4,7 +4,10 @@ import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
   ERASER_RADIUS,
+  INK_DARK,
+  INK_LIGHT,
   PAPERS,
+  PAPER_STYLES,
   addItem,
   addPage,
   clearCurrentPage,
@@ -15,6 +18,7 @@ import {
   eraseAt,
   extendItem,
   goToPage,
+  inkForPaper,
   isEmptyItem,
   parseDoc,
   redo,
@@ -47,11 +51,9 @@ const TOOLS: { key: Tool; label: string }[] = [
   { key: 'text', label: 'Text' },
 ];
 
-// Colour swatches. Dark ink first so the default pen is readable.
-const COLORS = ['#1d2b2f', '#b3261e', '#1565c0', '#2e7d32', '#f9a825'];
-
-// Human-readable names for the paper styles in the dropdown.
-const PAPER_LABELS: Record<Paper, string> = { blank: 'Blank', grid: 'Grid', lined: 'Lined' };
+// Colour swatches. Dark ink first so the default pen is readable on light paper.
+// Light ink sits second so it is easy to find for dark boards.
+const COLORS = [INK_DARK, INK_LIGHT, '#b3261e', '#1565c0', '#2e7d32', '#f9a825'];
 
 // State kept while the pointer is down: what is being drawn and the document before the gesture.
 interface DragState {
@@ -137,6 +139,12 @@ export default function Whiteboard() {
 
   // Apply a finished edit to the latest document and record it for undo.
   const edit = (change: (d: Doc) => Doc) => setHistory((h) => commit(h, change(h.present)));
+
+  // Change the paper of the current page and swap the default ink so drawing stays visible.
+  const changePaper = (paper: Paper) => {
+    edit((d) => setPaper(d, paper));
+    setStyle((s) => ({ ...s, color: inkForPaper(s.color, paper) }));
+  };
 
   // Switch pages without recording history, so Undo only reverts drawing, not page views.
   const moveToPage = (delta: number) => {
@@ -301,10 +309,10 @@ export default function Whiteboard() {
           </button>
           <label className="field field--inline">
             <span className="field__label">Paper</span>
-            <select value={page.paper} onChange={(e) => edit((d) => setPaper(d, e.target.value as Paper))}>
+            <select value={page.paper} onChange={(e) => changePaper(e.target.value as Paper)}>
               {PAPERS.map((paper) => (
                 <option key={paper} value={paper}>
-                  {PAPER_LABELS[paper]}
+                  {PAPER_STYLES[paper].label}
                 </option>
               ))}
             </select>

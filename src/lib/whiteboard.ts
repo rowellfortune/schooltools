@@ -12,9 +12,37 @@ export const ERASER_RADIUS = 24;
 // Maximum number of undo steps kept in memory.
 const HISTORY_LIMIT = 100;
 
-// Background styles a page can use.
-export const PAPERS = ['blank', 'grid', 'lined'] as const;
-export type Paper = (typeof PAPERS)[number];
+// How a paper style draws its background lines.
+export type PaperLines = 'none' | 'grid' | 'lined';
+
+// Visual settings for one background style.
+export interface PaperStyle {
+  label: string;
+  background: string;
+  lines: PaperLines;
+  lineColor: string;
+  // Dark papers need light ink, so the editor swaps the default colour when one is chosen.
+  dark: boolean;
+}
+
+// Every background a page can use. The keys are the values saved in storage, so do not rename them.
+export const PAPER_STYLES = {
+  blank: { label: 'Blank', background: '#ffffff', lines: 'none', lineColor: '#000000', dark: false },
+  grid: { label: 'Grid', background: '#ffffff', lines: 'grid', lineColor: '#e3e8ea', dark: false },
+  lined: { label: 'Lined', background: '#ffffff', lines: 'lined', lineColor: '#c9d6da', dark: false },
+  black: { label: 'Black', background: '#111719', lines: 'none', lineColor: '#000000', dark: true },
+  chalk: { label: 'Blank chalk', background: '#252d3a', lines: 'none', lineColor: '#000000', dark: true },
+  chalkGrid: { label: 'Grid chalk', background: '#252d3a', lines: 'grid', lineColor: '#3b4658', dark: true },
+  chalkLined: { label: 'Lined chalk', background: '#252d3a', lines: 'lined', lineColor: '#414c5f', dark: true },
+} satisfies Record<string, PaperStyle>;
+
+// Background styles a page can use, derived from PAPER_STYLES.
+export type Paper = keyof typeof PAPER_STYLES;
+export const PAPERS = Object.keys(PAPER_STYLES) as Paper[];
+
+// Ink colours used when a dark or light paper is chosen. Swapped automatically to stay visible.
+export const INK_DARK = '#1d2b2f';
+export const INK_LIGHT = '#f5f5f0';
 
 // Every tool a student can pick from the toolbar.
 export type Tool = 'pen' | 'highlighter' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text';
@@ -116,6 +144,15 @@ export function clearCurrentPage(doc: Doc): Doc {
 // Change the background style of the page on screen.
 export function setPaper(doc: Doc, paper: Paper): Doc {
   return updateCurrentPage(doc, (page) => ({ ...page, paper }));
+}
+
+// Pick the ink colour to use after a paper change. Only the default dark and light inks are swapped;
+// any colour the user chose on purpose is left alone.
+export function inkForPaper(color: string, paper: Paper): string {
+  const dark = PAPER_STYLES[paper].dark;
+  if (dark && color === INK_DARK) return INK_LIGHT;
+  if (!dark && color === INK_LIGHT) return INK_DARK;
+  return color;
 }
 
 // Insert a new page after the current one and show it. New pages copy the current paper style.

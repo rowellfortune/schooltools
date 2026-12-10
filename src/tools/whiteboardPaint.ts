@@ -2,6 +2,7 @@
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
+  PAPER_STYLES,
   shapeBounds,
   type Item,
   type Page,
@@ -9,11 +10,13 @@ import {
   type Point,
 } from '../lib/whiteboard';
 
-// Draw one whole page: white background, paper lines, every item, then the in-progress draft.
+// Draw one whole page: coloured background, paper lines, every item, then the in-progress draft.
 export function paintPage(ctx: CanvasRenderingContext2D, page: Page, draft: Item | null): void {
-  // Start from a clean white sheet every time so old pixels never show through.
+  const style = PAPER_STYLES[page.paper];
+
+  // Start from a clean sheet every time so old pixels never show through.
   ctx.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = style.background;
   ctx.fillRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
 
   paintPaper(ctx, page.paper);
@@ -23,16 +26,17 @@ export function paintPage(ctx: CanvasRenderingContext2D, page: Page, draft: Item
 
 // Draw the background lines for the chosen paper style.
 function paintPaper(ctx: CanvasRenderingContext2D, paper: Paper): void {
-  if (paper === 'blank') return;
+  const style = PAPER_STYLES[paper];
+  if (style.lines === 'none') return;
 
   ctx.save();
-  ctx.strokeStyle = paper === 'grid' ? '#e3e8ea' : '#c9d6da';
+  ctx.strokeStyle = style.lineColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
 
   // Grid needs vertical and horizontal lines. Lined paper needs horizontal lines only.
   const step = 40;
-  if (paper === 'grid') {
+  if (style.lines === 'grid') {
     for (let x = 0; x <= BOARD_WIDTH; x += step) {
       ctx.moveTo(x + 0.5, 0);
       ctx.lineTo(x + 0.5, BOARD_HEIGHT);

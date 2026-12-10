@@ -57,6 +57,18 @@ const TOOLS: { key: Tool; label: string }[] = [
 // Light ink sits second so it is easy to find for dark boards.
 const COLORS = [INK_DARK, INK_LIGHT, '#b3261e', '#1565c0', '#2e7d32', '#f9a825'];
 
+// Short visible text for the toolbar. The full name stays available as the accessible label.
+const SHORT_TOOL_LABELS: Record<Tool, string> = {
+  pen: 'Pen',
+  highlighter: 'Marker',
+  eraser: 'Erase',
+  line: 'Line',
+  arrow: 'Arrow',
+  rect: 'Box',
+  ellipse: 'Oval',
+  text: 'Text',
+};
+
 // State kept while the pointer is down: what is being drawn and the document before the gesture.
 interface DragState {
   base: Doc;
@@ -251,22 +263,37 @@ export default function Whiteboard() {
         board stays on this device. Press Ctrl+Z to undo.
       </p>
 
-      <div className="wb-toolbar">
-        <div className="row-actions" role="toolbar" aria-label="Drawing tools">
+      <div className="wb-bar" role="toolbar" aria-label="Whiteboard tools">
+        <div className="wb-group">
+          <button type="button" className="button" onClick={() => setHistory(undo)} disabled={history.past.length === 0} title="Undo (Ctrl+Z)">
+            Undo
+          </button>
+          <button type="button" className="button" onClick={() => setHistory(redo)} disabled={history.future.length === 0} title="Redo (Ctrl+Shift+Z)">
+            Redo
+          </button>
+        </div>
+
+        <span className="wb-sep" aria-hidden="true" />
+
+        <div className="wb-group" role="group" aria-label="Drawing tools">
           {TOOLS.map((t) => (
             <button
               key={t.key}
               type="button"
               className={t.key === tool ? 'button button--primary' : 'button'}
               aria-pressed={t.key === tool}
+              aria-label={t.label}
+              title={t.label}
               onClick={() => setTool(t.key)}
             >
-              {t.label}
+              {SHORT_TOOL_LABELS[t.key]}
             </button>
           ))}
         </div>
 
-        <div className="row-actions" aria-label="Colour and size">
+        <span className="wb-sep" aria-hidden="true" />
+
+        <div className="wb-group" role="group" aria-label="Colour and size">
           {COLORS.map((color) => (
             <button
               key={color}
@@ -278,65 +305,61 @@ export default function Whiteboard() {
               onClick={() => setStyle((s) => ({ ...s, color }))}
             />
           ))}
-          <label className="field field--inline">
-            <span className="field__label">Size {style.width}</span>
+          <label className="wb-size">
+            <span className="visually-hidden">Line size</span>
             <input
               type="range"
               min={1}
               max={20}
               value={style.width}
+              title={`Size ${style.width}`}
               onChange={(e) => setStyle((s) => ({ ...s, width: Number(e.target.value) }))}
             />
           </label>
         </div>
 
-        <div className="row-actions" aria-label="Pages and history">
-          <button type="button" className="button" onClick={() => setHistory(undo)} disabled={history.past.length === 0}>
-            Undo
-          </button>
-          <button type="button" className="button" onClick={() => setHistory(redo)} disabled={history.future.length === 0}>
-            Redo
-          </button>
-          <button type="button" className="button" onClick={() => moveToPage(-1)} disabled={doc.current === 0}>
-            Previous page
+        <span className="wb-sep" aria-hidden="true" />
+
+        <div className="wb-group" role="group" aria-label="Pages">
+          <button type="button" className="button" onClick={() => moveToPage(-1)} disabled={doc.current === 0} aria-label="Previous page">
+            ‹
           </button>
           <span className="page-count">
-            Page {doc.current + 1} of {doc.pages.length}
+            {doc.current + 1} / {doc.pages.length}
           </span>
-          <button type="button" className="button" onClick={() => moveToPage(1)} disabled={doc.current === doc.pages.length - 1}>
-            Next page
+          <button type="button" className="button" onClick={() => moveToPage(1)} disabled={doc.current === doc.pages.length - 1} aria-label="Next page">
+            ›
           </button>
           <button type="button" className="button" onClick={() => edit(addPage)}>
             Add page
           </button>
-          <label className="field field--inline">
-            <span className="field__label">Paper</span>
-            <select value={page.paper} onChange={(e) => changePaper(e.target.value as Paper)}>
-              {PAPERS.map((paper) => (
-                <option key={paper} value={paper}>
-                  {PAPER_STYLES[paper].label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field field--inline">
-            <span className="field__label">Tools</span>
-            <select
-              value=""
-              aria-label="Insert a tool"
-              onChange={(e) => {
-                const kind = e.target.value as ToolTemplate;
-                if (kind) edit((d) => addItems(d, buildTemplate(kind, style)));
-              }}
-            >
-              <option value="">Insert a tool…</option>
-              {TOOL_TEMPLATES.map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </label>
+        </div>
+
+        <span className="wb-sep" aria-hidden="true" />
+
+        <div className="wb-group">
+          <select value={page.paper} aria-label="Paper" title="Paper style" onChange={(e) => changePaper(e.target.value as Paper)}>
+            {PAPERS.map((paper) => (
+              <option key={paper} value={paper}>
+                {PAPER_STYLES[paper].label}
+              </option>
+            ))}
+          </select>
+          <select
+            value=""
+            aria-label="Insert a tool"
+            onChange={(e) => {
+              const kind = e.target.value as ToolTemplate;
+              if (kind) edit((d) => addItems(d, buildTemplate(kind, style)));
+            }}
+          >
+            <option value="">Insert a tool…</option>
+            {TOOL_TEMPLATES.map((t) => (
+              <option key={t.key} value={t.key}>
+                {t.label}
+              </option>
+            ))}
+          </select>
           <button type="button" className="button button--ghost" onClick={clearPage}>
             Clear page
           </button>

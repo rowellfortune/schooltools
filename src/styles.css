@@ -28,7 +28,7 @@ body {
 
 /* Center the app and cap its width so the tables stay readable on wide screens. */
 .app {
-  max-width: 880px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 24px 16px 48px;
 }
@@ -412,4 +412,49 @@ textarea {
 
 .float-timer__display--done {
   color: var(--danger);
+}
+
+/* Whiteboard single toolbar: one wrapping row of groups divided by thin rules. */
+.wb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.wb-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+}
+
+.wb-bar .button {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+}
+
+.wb-bar select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+  background: #ffffff;
+}
+
+.wb-size input {
+  width: 110px;
+  vertical-align: middle;
 }

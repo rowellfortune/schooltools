@@ -564,9 +564,9 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding: 8px;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 4px 6px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -576,22 +576,25 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 
 .wb-sep {
   width: 1px;
-  height: 28px;
+  height: 20px;
+  margin: 0 2px;
   background: var(--border);
 }
 
 .wb-bar .button {
-  padding: 6px 10px;
-  font-size: 0.9rem;
+  padding: 3px 8px;
+  font-size: 0.85rem;
+  height: 30px;
 }
 
 .wb-bar select {
-  padding: 6px 8px;
+  padding: 3px 6px;
+  height: 30px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font: inherit;
@@ -599,8 +602,18 @@ textarea {
   background: #ffffff;
 }
 
+.wb-bar .swatch {
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.wb-bar .swatch--active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 .wb-size input {
-  width: 110px;
+  width: 80px;
   vertical-align: middle;
 }
 
@@ -661,13 +674,15 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 8px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
 }
 
 .wb-bar .icon {
   display: block;
+  width: 16px;
+  height: 16px;
 }
 
 /* Placed tools sit over the canvas in the same frame. Only the tools take pointer input. */

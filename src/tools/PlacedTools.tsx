@@ -1,7 +1,7 @@
 // Placed measuring tools drawn over the board. Each one moves by its body and turns by its knob.
 // The layer sits in the same frame as the canvas, so board units map straight onto its viewBox.
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { PLACED_SIZES, type PlacedTool } from '../lib/whiteboard';
+import { PLACED_SIZES, type PlacedKind, type PlacedTool } from '../lib/whiteboard';
 
 // Body fill for the ruler and protractor. Nearly clear, so the grid shows through,
 // but not fully transparent, so a click on the body still grabs the tool.
@@ -10,6 +10,9 @@ const BODY_FILL = 'rgba(255, 255, 255, 0.06)';
 // Props for the layer. onBegin, onChange and onEnd let the editor treat one drag as one undo step.
 interface PlacedLayerProps {
   tools: PlacedTool[];
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  onDelete: (id: string) => void;
   boardWidth: number;
   boardHeight: number;
   onBegin: () => void;
@@ -153,6 +156,44 @@ function ProtractorBody({ width, height }: { width: number; height: number }) {
   );
 }
 
+// Selection frame around a tool: a dashed amber outline, corner rings for a protractor,
+// and a red delete badge outside the tool. Shown only while the tool is selected.
+function SelectionFrame({ kind, width, height, onDelete }: { kind: PlacedKind; width: number; height: number; onDelete: () => void }) {
+  const radius = width / 2;
+  const cy = height / 2;
+  // Badge sits just outside the tool's top-left corner, so it never covers the scale.
+  const badge = kind === 'ruler' ? { x: -width / 2 - 36, y: -height / 2 - 30 } : { x: -radius * 0.92 - 40, y: -40 };
+  const dash = { stroke: '#f0a02a', strokeWidth: 4, strokeDasharray: '10 8', fill: 'none', pointerEvents: 'none' as const };
+  return (
+    <g>
+      {kind === 'ruler' ? (
+        <rect x={-width / 2 - 4} y={-height / 2 - 4} width={width + 8} height={height + 8} rx={8} {...dash} />
+      ) : (
+        <path d={`M ${-radius - 4} ${cy} A ${radius + 4} ${radius + 4} 0 0 1 ${radius + 4} ${cy} Z`} {...dash} />
+      )}
+      {kind === 'protractor' &&
+        [-radius, radius].map((x) => (
+          <g key={x} style={{ pointerEvents: 'none' }}>
+            <circle cx={x} cy={cy} r={22} fill="#ffffff" stroke="#f0a02a" strokeWidth={3} />
+            <circle cx={x} cy={cy} r={12} fill="#ffffff" stroke="#f0a02a" strokeWidth={3} />
+          </g>
+        ))}
+      <g
+        role="button"
+        aria-label="Delete this tool"
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        style={{ pointerEvents: 'auto', cursor: 'pointer' }}
+      >
+        <circle cx={badge.x} cy={badge.y} r={18} fill="#e5483b" stroke="#ffffff" strokeWidth={2} />
+        <path d={`M ${badge.x - 6} ${badge.y - 6} L ${badge.x + 6} ${badge.y + 6} M ${badge.x + 6} ${badge.y - 6} L ${badge.x - 6} ${badge.y + 6}`} stroke="#ffffff" strokeWidth={3} strokeLinecap="round" />
+      </g>
+    </g>
+  );
+}
+
 // Shared gradients and shadow for the tool bodies.
 function Defs() {
   return (
@@ -174,7 +215,7 @@ function Defs() {
 
 // The placed-tool layer. Only the body and knob take pointer events, so the board underneath
 // still gets drawing input everywhere else.
-export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange, onEnd }: PlacedLayerProps) {
+export function PlacedLayer({ tools, selectedId, onSelect, onDelete, boardWidth, boardHeight, onBegin, onChange, onEnd }: PlacedLayerProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const drag = useRef<Drag | null>(null);
 
@@ -198,6 +239,7 @@ export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange,
     if (!p) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { id: tool.id, mode, offX: p.x - tool.x, offY: p.y - tool.y };
+    onSelect(tool.id);
     onBegin();
   };
 
@@ -260,6 +302,9 @@ export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange,
                 <ProtractorBody width={size.width} height={size.height} />
               )}
             </g>
+            {selectedId === tool.id && (
+              <SelectionFrame kind={tool.kind} width={size.width} height={size.height} onDelete={() => onDelete(tool.id)} />
+            )}
             <g
               className="placed-knob"
               onPointerDown={(e) => begin(e, tool, 'turn')}

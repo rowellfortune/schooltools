@@ -24,6 +24,7 @@ import {
   addItems,
   addPlacedTool,
   updatePlacedTool,
+  removePlacedTool,
   deletePage,
   startItem,
   undo,
@@ -149,6 +150,8 @@ export default function Whiteboard() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   // Doc state when a placed-tool drag began, so the whole drag becomes one undo step.
   const placedBase = useRef<Doc | null>(null);
+  // The placed tool the user last touched. It shows the dashed frame and the delete badge.
+  const [selectedTool, setSelectedTool] = useState<string | null>(null);
   const dragRef = useRef<DragState | null>(null);
 
   const doc = history.present;
@@ -751,7 +754,7 @@ export default function Whiteboard() {
           height={size.height}
           aria-label="Whiteboard drawing area"
           role="img"
-          onPointerDown={onPointerDown}
+          onPointerDown={(e) => { setSelectedTool(null); onPointerDown(e); }}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
@@ -764,6 +767,9 @@ export default function Whiteboard() {
         />
         <PlacedLayer
           tools={page.tools ?? []}
+          selectedId={selectedTool}
+          onSelect={setSelectedTool}
+          onDelete={(id) => { setSelectedTool(null); edit((d) => removePlacedTool(d, id)); }}
           boardWidth={size.width}
           boardHeight={size.height}
           onBegin={() => { placedBase.current = history.present; }}

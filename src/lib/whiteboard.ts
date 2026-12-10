@@ -488,6 +488,11 @@ export function addPlacedTool(doc: Doc, kind: PlacedKind): Doc {
 }
 
 // Change the position or turn of one placed tool on the page on screen. Other tools are untouched.
+// Remove one placed tool from the page on screen. Other tools and drawing items are untouched.
+export function removePlacedTool(doc: Doc, id: string): Doc {
+  return updateCurrentPage(doc, (page) => ({ ...page, tools: (page.tools ?? []).filter((tool) => tool.id !== id) }));
+}
+
 export function updatePlacedTool(doc: Doc, id: string, patch: Partial<Pick<PlacedTool, 'x' | 'y' | 'rotation'>>): Doc {
   return updateCurrentPage(doc, (page) => ({
     ...page,

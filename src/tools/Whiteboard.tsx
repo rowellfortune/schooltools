@@ -22,6 +22,8 @@ import {
   redo,
   setPaper,
   addItems,
+  addPlacedTool,
+  updatePlacedTool,
   deletePage,
   startItem,
   undo,
@@ -43,6 +45,7 @@ import { TOOL_TEMPLATES, buildTemplate, type ToolTemplate } from '../lib/tools';
 import { paintPage } from './whiteboardPaint';
 import { FloatingCalculator } from './Calculator';
 import FloatingCompass from './Compass';
+import { PlacedLayer } from './PlacedTools';
 
 // Panels the Insert menu can open. Each has an icon for its row.
 const INSERT_PANELS: { id: string; label: string; icon: IconName }[] = [
@@ -144,6 +147,8 @@ export default function Whiteboard() {
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Doc state when a placed-tool drag began, so the whole drag becomes one undo step.
+  const placedBase = useRef<Doc | null>(null);
   const dragRef = useRef<DragState | null>(null);
 
   const doc = history.present;
@@ -338,6 +343,7 @@ export default function Whiteboard() {
     if (choice === 'calculator') setCalcOpen(true);
     else if (choice === 'movableCompass') setCompassOpen(true);
     else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
+    else if (choice === 'placedRuler') edit((d) => addPlacedTool(d, 'ruler'));
     else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
   };
 
@@ -630,7 +636,11 @@ export default function Whiteboard() {
                 ))}
                 <div className="pg-menu__sep" />
                 <div className="pg-menu__heading">Drawings</div>
-                {TOOL_TEMPLATES.map((t) => (
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice('placedRuler')}>
+                  <Icon name="ruler" />
+                  <span>Ruler (movable, turns)</span>
+                </button>
+                {TOOL_TEMPLATES.filter((t) => t.key !== 'ruler').map((t) => (
                   <button key={t.key} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(t.key)}>
                     <Icon name={TEMPLATE_ICONS[t.key]} />
                     <span>{t.label}</span>
@@ -745,6 +755,18 @@ export default function Whiteboard() {
             cursor: tool === 'select' ? 'move' : undefined,
             aspectRatio: `${size.width} / ${size.height}`,
             ...(isPortrait ? { height: '75vh', width: 'auto', maxWidth: '100%' } : {}),
+          }}
+        />
+        <PlacedLayer
+          tools={page.tools ?? []}
+          boardWidth={size.width}
+          boardHeight={size.height}
+          onBegin={() => { placedBase.current = history.present; }}
+          onChange={(id, patch) => setHistory((h) => ({ ...h, present: updatePlacedTool(h.present, id, patch) }))}
+          onEnd={() => {
+            const base = placedBase.current;
+            placedBase.current = null;
+            if (base) setHistory((h) => (h.present === base ? h : commitStep(h, base)));
           }}
         />
         <span className="book-page__number" aria-hidden="true">{doc.current + 1}</span>

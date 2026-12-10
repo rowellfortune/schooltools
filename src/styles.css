@@ -670,6 +670,18 @@ textarea {
   display: block;
 }
 
+/* Placed tools sit over the canvas in the same frame. Only the tools take pointer input. */
+.placed-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Clip to the board, so a turned tool never draws over the toolbar or the page around it. */
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
 /* Board stage: positions the floating calculator over the canvas. */
 .wb-stage {
   position: relative;

@@ -136,6 +136,11 @@ export function addItem(doc: Doc, item: Item): Doc {
   return updateCurrentPage(doc, (page) => ({ ...page, items: [...page.items, item] }));
 }
 
+// Add several finished items to the page on screen, in order.
+export function addItems(doc: Doc, items: Item[]): Doc {
+  return updateCurrentPage(doc, (page) => ({ ...page, items: [...page.items, ...items] }));
+}
+
 // Remove every item on the page on screen.
 export function clearCurrentPage(doc: Doc): Doc {
   return updateCurrentPage(doc, (page) => ({ ...page, items: [] }));

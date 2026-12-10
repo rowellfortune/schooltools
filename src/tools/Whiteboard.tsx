@@ -23,6 +23,7 @@ import {
   parseDoc,
   redo,
   setPaper,
+  addItems,
   startItem,
   undo,
   type Doc,
@@ -34,6 +35,7 @@ import {
   type Tool,
 } from '../lib/whiteboard';
 import { createId } from '../lib/ids';
+import { TOOL_TEMPLATES, buildTemplate, type ToolTemplate } from '../lib/tools';
 import { paintPage } from './whiteboardPaint';
 
 // Local storage key. Bump the version suffix if the saved format ever changes.
@@ -313,6 +315,24 @@ export default function Whiteboard() {
               {PAPERS.map((paper) => (
                 <option key={paper} value={paper}>
                   {PAPER_STYLES[paper].label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field field--inline">
+            <span className="field__label">Tools</span>
+            <select
+              value=""
+              aria-label="Insert a tool"
+              onChange={(e) => {
+                const kind = e.target.value as ToolTemplate;
+                if (kind) edit((d) => addItems(d, buildTemplate(kind, style)));
+              }}
+            >
+              <option value="">Insert a tool…</option>
+              {TOOL_TEMPLATES.map((t) => (
+                <option key={t.key} value={t.key}>
+                  {t.label}
                 </option>
               ))}
             </select>

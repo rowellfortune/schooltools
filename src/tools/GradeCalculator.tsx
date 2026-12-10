@@ -6,11 +6,12 @@ import {
   parseOptionalNumber,
   type GradeItem,
 } from '../lib/grades';
+import { createId } from '../lib/ids';
 
 // Build a fresh, empty row. The id only needs to be unique within this list.
 function newItem(): GradeItem {
   return {
-    id: crypto.randomUUID(),
+    id: createId(),
     name: '',
     weight: 1,
     score: null,

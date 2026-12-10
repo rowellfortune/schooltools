@@ -276,6 +276,64 @@ textarea {
   justify-content: center;
 }
 
+/* Whiteboard: the canvas scales to the card width and keeps its page proportions. */
+.wb-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.wb-toolbar .row-actions {
+  margin: 4px 0;
+  align-items: center;
+}
+
+.wb-toolbar .field--inline {
+  margin: 0;
+}
+
+.wb-toolbar .field--inline select {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+}
+
+.page-count {
+  font-size: 0.95rem;
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+/* Round colour swatches. The active one gets a ring. */
+.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.swatch--active {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+/* touch-action stops tablets from scrolling the page while a student draws. */
+.wb-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 1000;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  touch-action: none;
+  cursor: crosshair;
+}
+
 /* Hide content visually but keep it for screen readers. */
 .visually-hidden {
   position: absolute;

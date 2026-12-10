@@ -3,9 +3,10 @@ import { useState } from 'react';
 import GradeCalculator from './tools/GradeCalculator';
 import NamePicker from './tools/NamePicker';
 import CountdownTimer from './tools/CountdownTimer';
+import Whiteboard from './tools/Whiteboard';
 
 // Each tool gets a key used for state and a label shown on its tab.
-type ToolKey = 'grades' | 'picker' | 'timer';
+type ToolKey = 'grades' | 'picker' | 'timer' | 'board';
 
 interface ToolTab {
   key: ToolKey;
@@ -17,6 +18,7 @@ const TABS: ToolTab[] = [
   { key: 'grades', label: 'Grade calculator' },
   { key: 'picker', label: 'Name picker' },
   { key: 'timer', label: 'Class timer' },
+  { key: 'board', label: 'Whiteboard' },
 ];
 
 // Render the header, the tab bar, and whichever tool is currently selected.
@@ -46,6 +48,7 @@ export default function App() {
         {active === 'grades' && <GradeCalculator />}
         {active === 'picker' && <NamePicker />}
         {active === 'timer' && <CountdownTimer />}
+        {active === 'board' && <Whiteboard />}
       </main>
     </div>
   );

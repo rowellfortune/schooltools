@@ -84,7 +84,7 @@ function toBoardPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
 }
 
 // Render the toolbar, the canvas and the page controls. Owns all whiteboard state.
-export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: () => void }) {
+export default function Whiteboard() {
   // Undo history around the document on screen. Loaded once from storage.
   // All boards, and which one is on screen. History is tracked for the active board only.
   const [library, setLibrary] = useState<BoardLibrary>(() => loadLibrary());
@@ -452,11 +452,6 @@ export default function Whiteboard({ onOpenNamePicker }: { onOpenNamePicker?: ()
           </button>
           {menuOpen && (
             <div className="wb-menu__panel" role="menu" aria-label="More options">
-              {onOpenNamePicker && (
-                <button type="button" role="menuitem" className="wb-menu__item" onClick={() => { setMenuOpen(false); onOpenNamePicker(); }}>
-                  Who’s next? Name picker
-                </button>
-              )}
               <button type="button" role="menuitem" className="wb-menu__item" onClick={newBoardAction}>
                 New board
               </button>

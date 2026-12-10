@@ -71,12 +71,12 @@ function RulerBody({ width, height }: { width: number; height: number }) {
       {ticks}
       {labels}
       {/* End grips: rings on the left and right edges, level with the centre pill. */}
-      <circle cx={left} cy={gripY} r={16} fill="#ffffff" stroke="#f0a02a" strokeWidth={4} />
-      <circle cx={-left} cy={gripY} r={16} fill="#ffffff" stroke="#f0a02a" strokeWidth={4} />
+      <circle cx={left} cy={gripY} r={9} fill="#ffffff" stroke="#f0a02a" strokeWidth={3} />
+      <circle cx={-left} cy={gripY} r={9} fill="#ffffff" stroke="#f0a02a" strokeWidth={3} />
       {/* Centre grip pill with three dots. */}
-      <rect x={-64} y={gripY - 18} width={128} height={36} rx={18} fill="#ffffff" stroke="#f0a02a" strokeWidth={3} />
-      {[-18, 0, 18].map((dx) => (
-        <circle key={dx} cx={dx} cy={gripY} r={3.5} fill="#b9bfd0" />
+      <rect x={-44} y={gripY - 12} width={88} height={24} rx={12} fill="#ffffff" stroke="#f0a02a" strokeWidth={2} />
+      {[-12, 0, 12].map((dx) => (
+        <circle key={dx} cx={dx} cy={gripY} r={2.5} fill="#b9bfd0" />
       ))}
     </g>
   );
@@ -266,7 +266,7 @@ export function PlacedLayer({ tools, boardWidth, boardHeight, onBegin, onChange,
               style={{ pointerEvents: 'auto', cursor: 'alias' }}
             >
               <line x1={0} y1={edgeY} x2={0} y2={knobY} stroke={tool.kind === 'ruler' ? '#f0a02a' : '#005e61'} strokeWidth={4} />
-              <circle cx={0} cy={knobY} r={22} fill={tool.kind === 'ruler' ? '#f0a02a' : '#005e61'} stroke="#ffffff" strokeWidth={4} />
+              <circle cx={0} cy={knobY} r={13} fill={tool.kind === 'ruler' ? '#f0a02a' : '#005e61'} stroke="#ffffff" strokeWidth={3} />
             </g>
           </g>
         );

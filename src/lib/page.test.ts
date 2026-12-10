@@ -1,6 +1,6 @@
 // Tests for page orientation and inserting pages.
 import { describe, expect, it } from 'vitest';
-import { createDoc, insertPage, newPage, pageSize } from './whiteboard';
+import { addPlacedTool, createDoc, insertPage, newPage, pageSize, updatePlacedTool } from './whiteboard';
 
 describe('pageSize', () => {
   // Landscape keeps the original board size, and portrait swaps the two sides.
@@ -35,5 +35,24 @@ describe('insertPage', () => {
     expect(next.pages[0].id).toBe(before);
     expect(next.pages[1].paper).toBe('chalk');
     expect(next.pages.length).toBe(4);
+  });
+});
+
+describe('placed tools', () => {
+  // A new tool starts in the middle of the page, unturned.
+  it('adds a tool in the middle of the page', () => {
+    const doc = addPlacedTool(createDoc(), 'ruler');
+    const tool = doc.pages[0].tools?.[0];
+    expect(tool).toMatchObject({ kind: 'ruler', x: 800, y: 500, rotation: 0 });
+  });
+
+  // Moving one tool leaves the others where they were.
+  it('moves only the tool that was changed', () => {
+    let doc = addPlacedTool(createDoc(), 'ruler');
+    doc = addPlacedTool(doc, 'protractor');
+    const [first, second] = doc.pages[0].tools ?? [];
+    const moved = updatePlacedTool(doc, first.id, { x: 100, rotation: 30 });
+    expect(moved.pages[0].tools?.[0]).toMatchObject({ x: 100, y: 500, rotation: 30 });
+    expect(moved.pages[0].tools?.[1]).toEqual(second);
   });
 });

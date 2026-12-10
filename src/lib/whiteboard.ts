@@ -109,6 +109,26 @@ export interface TextItem {
   size: number;
 }
 
+// Measuring tools that sit on a page: a ruler, protractor, number line or graph sheet.
+export type PlacedKind = 'ruler' | 'protractor' | 'numberLine' | 'graphSheet';
+
+// One placed tool. Its centre is at (x, y) in board units, and it is turned by rotation in degrees.
+export interface PlacedTool {
+  id: string;
+  kind: PlacedKind;
+  x: number;
+  y: number;
+  rotation: number;
+}
+
+// Size of each tool in board units. 100 units is one centimetre, so the ruler is 12 cm long.
+export const PLACED_SIZES: Record<PlacedKind, { width: number; height: number }> = {
+  ruler: { width: 1200, height: 250 },
+  protractor: { width: 1200, height: 600 },
+  numberLine: { width: 1000, height: 200 },
+  graphSheet: { width: 1200, height: 800 },
+};
+
 // Anything that can sit on a page.
 export type Item = StrokeItem | ShapeItem | TextItem;
 
@@ -117,6 +137,8 @@ export interface Page {
   id: string;
   paper: Paper;
   orientation?: Orientation;
+  // Measuring tools placed on the page. They move and turn as one object, outside the drawing items.
+  tools?: PlacedTool[];
   items: Item[];
 }
 
@@ -454,4 +476,21 @@ export function insertPage(doc: Doc, where: 'end' | 'below', paper: Paper, orien
   const pages = [...doc.pages];
   pages.splice(insertAt, 0, newPage(paper, orientation));
   return { pages, current: insertAt };
+}
+
+// Put a measuring tool in the middle of the page on screen. It starts unturned.
+export function addPlacedTool(doc: Doc, kind: PlacedKind): Doc {
+  return updateCurrentPage(doc, (page) => {
+    const size = pageSize(page);
+    const tool: PlacedTool = { id: createId(), kind, x: size.width / 2, y: size.height / 2, rotation: 0 };
+    return { ...page, tools: [...(page.tools ?? []), tool] };
+  });
+}
+
+// Change the position or turn of one placed tool on the page on screen. Other tools are untouched.
+export function updatePlacedTool(doc: Doc, id: string, patch: Partial<Pick<PlacedTool, 'x' | 'y' | 'rotation'>>): Doc {
+  return updateCurrentPage(doc, (page) => ({
+    ...page,
+    tools: (page.tools ?? []).map((tool) => (tool.id === id ? { ...tool, ...patch } : tool)),
+  }));
 }

@@ -44,6 +44,22 @@ import { paintPage } from './whiteboardPaint';
 import { FloatingCalculator } from './Calculator';
 import FloatingCompass from './Compass';
 
+// Panels the Insert menu can open. Each has an icon for its row.
+const INSERT_PANELS: { id: string; label: string; icon: IconName }[] = [
+  { id: 'calculator', label: 'Calculator', icon: 'calc' },
+  { id: 'movableCompass', label: 'Compass (movable, draw arcs)', icon: 'compass' },
+  { id: 'timer', label: 'Timer', icon: 'timer' },
+];
+
+// Icon for each drawing template in the Insert menu.
+const TEMPLATE_ICONS: Record<ToolTemplate, IconName> = {
+  ruler: 'ruler',
+  protractor: 'protractor',
+  numberLine: 'numberLine',
+  compass: 'compass',
+  graphSheet: 'graph',
+};
+
 // Toolbar tools in display order.
 const TOOLS: { key: Tool; label: string }[] = [
   { key: 'pen', label: 'Pen' },
@@ -122,6 +138,9 @@ export default function Whiteboard() {
   const [pageMenuOpen, setPageMenuOpen] = useState(false);
   const [newOrientation, setNewOrientation] = useState<Orientation>('landscape');
   const pageMenuRef = useRef<HTMLDivElement | null>(null);
+  // Insert menu state and its outside-click reference.
+  const [insertOpen, setInsertOpen] = useState(false);
+  const insertRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -313,6 +332,32 @@ export default function Whiteboard() {
     setDraft(null);
   };
   const switchBoard = (id: string) => showBoard(selectBoard(library, id));
+  // Insert menu: opens the panels and drawings below. Each entry has an icon.
+  const insertChoice = (choice: string) => {
+    setInsertOpen(false);
+    if (choice === 'calculator') setCalcOpen(true);
+    else if (choice === 'movableCompass') setCompassOpen(true);
+    else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
+    else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
+  };
+
+  // Close the Insert menu on a click outside it, or on Escape.
+  useEffect(() => {
+    if (!insertOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!insertRef.current?.contains(event.target as Node)) setInsertOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setInsertOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [insertOpen]);
+
   // Add a page with the chosen paper, in the orientation picked in the menu. The ink follows dark or light papers.
   const addPageAt = (where: 'end' | 'below', paper: Paper) => {
     edit((d) => insertPage(d, where, paper, newOrientation));
@@ -569,34 +614,31 @@ export default function Whiteboard() {
               </option>
             ))}
           </select>
-          <select
-            value=""
-            aria-label="Insert a tool"
-            onChange={(e) => {
-              const choice = e.target.value;
-              if (!choice) return;
-              // Panels open on top of the board. Drawings are inserted as items on the page.
-              if (choice === 'calculator') setCalcOpen(true);
-              else if (choice === 'movableCompass') setCompassOpen(true);
-              else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
-              else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
-              e.target.value = '';
-            }}
-          >
-            <option value="">Insert a tool…</option>
-            <optgroup label="Panels">
-              <option value="calculator">Calculator</option>
-              <option value="movableCompass">Compass (movable, draw arcs)</option>
-              <option value="timer">Timer</option>
-            </optgroup>
-            <optgroup label="Drawings">
-              {TOOL_TEMPLATES.map((t) => (
-                <option key={t.key} value={t.key}>
-                  {t.label}
-                </option>
-              ))}
-            </optgroup>
-          </select>
+          <div className="pg-menu-wrap" ref={insertRef}>
+            <button type="button" className="button insert-trigger" onClick={() => setInsertOpen((open) => !open)} aria-haspopup="menu" aria-expanded={insertOpen} aria-label="Insert a tool" title="Insert a tool">
+              <Icon name="plus" />
+              <span>Insert</span>
+            </button>
+            {insertOpen && (
+              <div className="pg-menu pg-menu--left" role="menu" aria-label="Insert a tool">
+                <div className="pg-menu__heading">Panels</div>
+                {INSERT_PANELS.map((item) => (
+                  <button key={item.id} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(item.id)}>
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+                <div className="pg-menu__sep" />
+                <div className="pg-menu__heading">Drawings</div>
+                {TOOL_TEMPLATES.map((t) => (
+                  <button key={t.key} type="button" role="menuitem" className="pg-menu__item" onClick={() => insertChoice(t.key)}>
+                    <Icon name={TEMPLATE_ICONS[t.key]} />
+                    <span>{t.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <button type="button" className="button button--ghost" onClick={clearPage} aria-label="Clear page" title="Clear page">
             <Icon name="trash" />
           </button>

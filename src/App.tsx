@@ -4,6 +4,7 @@ import GradeCalculator from './tools/GradeCalculator';
 import NamePicker from './tools/NamePicker';
 import CountdownTimer from './tools/CountdownTimer';
 import Whiteboard from './tools/Whiteboard';
+import FloatingTimer from './tools/FloatingTimer';
 
 // Each tool gets a key used for state and a label shown on its tab.
 type ToolKey = 'grades' | 'picker' | 'timer' | 'board';
@@ -50,6 +51,7 @@ export default function App() {
         {active === 'timer' && <CountdownTimer />}
         {active === 'board' && <Whiteboard />}
       </main>
+      <FloatingTimer />
     </div>
   );
 }

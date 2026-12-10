@@ -18,3 +18,20 @@ export function formatSeconds(totalSeconds: number): string {
   }
   return `${minutes}:${ss}`;
 }
+
+// The two timer modes: a countdown from a set length, or a stopwatch that counts up.
+export type TimerMode = 'countdown' | 'stopwatch';
+
+// Result of one tick: the new seconds value, and whether a countdown has just finished.
+export interface TimerStep {
+  seconds: number;
+  done: boolean;
+}
+
+// Advance the timer by one second. A countdown stops at zero and reports done.
+// A stopwatch simply counts up forever.
+export function stepTimer(mode: TimerMode, seconds: number): TimerStep {
+  if (mode === 'stopwatch') return { seconds: seconds + 1, done: false };
+  if (seconds <= 1) return { seconds: 0, done: true };
+  return { seconds: seconds - 1, done: false };
+}

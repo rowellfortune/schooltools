@@ -351,3 +351,65 @@ textarea {
     animation: none !important;
   }
 }
+
+/* Floating timer: fixed in the bottom-right corner, above the page content on every tab. */
+.float-launcher,
+.float-timer {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  font: inherit;
+}
+
+.float-launcher {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+
+.float-timer {
+  width: 260px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.float-timer__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.float-timer__modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.float-timer__modes .button {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 6px;
+}
+
+.float-timer__display {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 2.75rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+  padding: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.float-timer__display--done {
+  color: var(--danger);
+}

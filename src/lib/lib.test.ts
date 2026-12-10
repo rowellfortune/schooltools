@@ -7,7 +7,7 @@ import {
   type GradeItem,
 } from './grades';
 import { parseNames, pickRandom } from './picker';
-import { formatSeconds } from './timer';
+import { formatSeconds, stepTimer } from './timer';
 
 // Build a grade item with sensible defaults so each test only sets what it cares about.
 function item(overrides: Partial<GradeItem>): GradeItem {
@@ -150,5 +150,20 @@ describe('formatSeconds', () => {
   it('clamps negatives and drops fractions', () => {
     expect(formatSeconds(-5)).toBe('0:00');
     expect(formatSeconds(59.9)).toBe('0:59');
+  });
+});
+
+// Tests for the floating timer's one-second step.
+describe('stepTimer', () => {
+  // A countdown should count down and report done only when it reaches zero.
+  it('counts a countdown down to zero and reports done', () => {
+    expect(stepTimer('countdown', 3)).toEqual({ seconds: 2, done: false });
+    expect(stepTimer('countdown', 1)).toEqual({ seconds: 0, done: true });
+    expect(stepTimer('countdown', 0)).toEqual({ seconds: 0, done: true });
+  });
+
+  // A stopwatch should keep counting up and never report done.
+  it('counts a stopwatch up without ending', () => {
+    expect(stepTimer('stopwatch', 59)).toEqual({ seconds: 60, done: false });
   });
 });

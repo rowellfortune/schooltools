@@ -43,7 +43,112 @@ body {
   min-height: 0;
 }
 
-.app-main > .tool {
+/* Each view fills the main area. The hidden attribute must win over the display rules below. */
+.view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Calculator: a screen above a five-column keypad, centred on the page. */
+.calc {
+  max-width: 420px;
+  margin: 8px auto 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.calc__screen {
+  min-height: 96px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #e8efe9;
+  color: var(--text);
+  text-align: right;
+  overflow-x: auto;
+}
+
+.calc__expr {
+  min-height: 1.4em;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1rem;
+  color: var(--muted);
+  white-space: pre;
+}
+
+.calc__result {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 2rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calc__keys {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.calc-key {
+  min-height: 48px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.calc-key:hover {
+  border-color: var(--accent);
+}
+
+.calc-key--fn {
+  font-size: 0.9rem;
+}
+
+.calc-key--util {
+  background: #f3efe4;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.calc-key--op {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.calc-key--eq {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+  font-size: 1.4rem;
+}
+
+.calc-key--tall {
+  grid-row: span 2;
+}
+
+.calc-key--wide {
+  grid-column: span 4;
+}
+
+.calc__hint {
+  margin: 14px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.view > .tool {
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -344,7 +449,6 @@ textarea {
   display: block;
   width: 100%;
   height: auto;
-  max-height: calc(100vh - 230px);
   margin: 0 auto;
   object-fit: contain;
   aspect-ratio: 1600 / 1000;

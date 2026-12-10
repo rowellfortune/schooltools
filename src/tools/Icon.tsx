@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 // Every icon the toolbar can show.
 export type IconName =
-  | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text'
+  | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'move'
   | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more';
 
 // The drawing for each icon, in a 24 by 24 box.
@@ -18,6 +18,7 @@ const PATHS: Record<IconName, ReactNode> = {
   rect: (<rect x="4" y="5" width="16" height="14" rx="1" />),
   ellipse: (<ellipse cx="12" cy="12" rx="9" ry="7" />),
   text: (<><path d="M4 7V4h16v3" /><path d="M12 4v16" /><path d="M9 20h6" /></>),
+  move: (<><path d="M12 3v18" /><path d="M3 12h18" /><path d="m9 6 3-3 3 3" /><path d="m9 18 3 3 3-3" /><path d="m6 9-3 3 3 3" /><path d="m18 9 3 3-3 3" /></>),
   chevronLeft: (<path d="m15 18-6-6 6-6" />),
   chevronRight: (<path d="m9 18 6-6-6-6" />),
   plus: (<path d="M12 5v14M5 12h14" />),

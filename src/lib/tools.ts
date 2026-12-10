@@ -47,6 +47,13 @@ function polylineItem(points: Point[], style: Style): Item {
 // Build the items for one tool template, centred on the board unless another centre is given.
 // Measurements use board units: 100 units is one "centimetre" mark on the ruler and number line.
 export function buildTemplate(kind: ToolTemplate, style: Style, centre: Point = TEMPLATE_CENTRES[kind]): Item[] {
+  // Every item from one insert shares a group id, so the Move tool drags the whole template at once.
+  const group = createId();
+  return buildTemplateItems(kind, style, centre).map((item) => ({ ...item, group }));
+}
+
+// Build the raw items for a template, before they are given a shared group.
+function buildTemplateItems(kind: ToolTemplate, style: Style, centre: Point): Item[] {
   switch (kind) {
     case 'ruler':
       return buildRuler(style, centre);

@@ -45,7 +45,8 @@ export const INK_DARK = '#1d2b2f';
 export const INK_LIGHT = '#f5f5f0';
 
 // Every tool a student can pick from the toolbar.
-export type Tool = 'pen' | 'highlighter' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text';
+// 'select' is the Move tool: drag an item, or every item in its template group, to a new place.
+export type Tool = 'pen' | 'highlighter' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'select';
 
 // A point in board units.
 export interface Point {
@@ -63,6 +64,8 @@ export interface Style {
 export interface StrokeItem {
   kind: 'stroke';
   id: string;
+  // Items inserted from one template share a group id, so they can be moved together.
+  group?: string;
   style: Style;
   highlighter: boolean;
   points: Point[];
@@ -74,6 +77,7 @@ export type ShapeKind = 'line' | 'arrow' | 'rect' | 'ellipse';
 export interface ShapeItem {
   kind: 'shape';
   id: string;
+  group?: string;
   shape: ShapeKind;
   style: Style;
   from: Point;
@@ -84,6 +88,7 @@ export interface ShapeItem {
 export interface TextItem {
   kind: 'text';
   id: string;
+  group?: string;
   at: Point;
   text: string;
   color: string;
@@ -337,6 +342,7 @@ export function startItem(tool: Tool, p: Point, style: Style): Item | null {
       return { kind: 'shape', id: createId(), shape: tool, style, from: p, to: p };
     case 'eraser':
     case 'text':
+    case 'select':
       return null;
   }
 }
@@ -387,4 +393,42 @@ export function parseDoc(raw: string | null): Doc | null {
   // Keep the current page index inside the valid range, even if the saved value was stale.
   const current = typeof (value as Doc).current === 'number' ? (value as Doc).current : 0;
   return { pages: value.pages, current: Math.min(Math.max(0, current), value.pages.length - 1) };
+}
+
+// Key that identifies what a drag moves. Items from one template share a group, so they move together.
+// Loose items have no group and move alone, using their own id.
+export function itemKey(item: Item): string {
+  return item.group ?? item.id;
+}
+
+// Find the topmost item under a point. Later items are drawn on top, so the search runs from the end.
+export function findItemAt(items: Item[], p: Point, radius: number): Item | undefined {
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (hitsItem(items[i], p, radius)) return items[i];
+  }
+  return undefined;
+}
+
+// Shift one item by a distance in board units. Returns a new item and leaves the old one unchanged.
+export function translateItem(item: Item, dx: number, dy: number): Item {
+  switch (item.kind) {
+    case 'stroke':
+      return { ...item, points: item.points.map((pt) => ({ x: pt.x + dx, y: pt.y + dy })) };
+    case 'shape':
+      return {
+        ...item,
+        from: { x: item.from.x + dx, y: item.from.y + dy },
+        to: { x: item.to.x + dx, y: item.to.y + dy },
+      };
+    case 'text':
+      return { ...item, at: { x: item.at.x + dx, y: item.at.y + dy } };
+  }
+}
+
+// Move every item on the current page that shares a key. Other items and other pages stay put.
+export function moveItems(doc: Doc, key: string, dx: number, dy: number): Doc {
+  return updateCurrentPage(doc, (page) => ({
+    ...page,
+    items: page.items.map((item) => (itemKey(item) === key ? translateItem(item, dx, dy) : item)),
+  }));
 }

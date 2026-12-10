@@ -32,6 +32,9 @@ import {
   type Point,
   type Style,
   type Tool,
+  findItemAt,
+  itemKey,
+  moveItems,
 } from '../lib/whiteboard';
 import { createId } from '../lib/ids';
 import { activeBoard, addBoard, deleteBoard, loadLibrary, renameBoard, saveLibrary, selectBoard, setActiveDoc, type BoardLibrary } from '../lib/boards';
@@ -49,6 +52,7 @@ const TOOLS: { key: Tool; label: string }[] = [
   { key: 'rect', label: 'Rectangle' },
   { key: 'ellipse', label: 'Ellipse' },
   { key: 'text', label: 'Text' },
+  { key: 'select', label: 'Move' },
 ];
 
 // Colour swatches. Dark ink first so the default pen is readable on light paper.
@@ -65,6 +69,7 @@ const TOOL_ICONS: Record<Tool, IconName> = {
   rect: 'rect',
   ellipse: 'ellipse',
   text: 'text',
+  select: 'move',
 };
 
 // State kept while the pointer is down: what is being drawn and the document before the gesture.
@@ -72,7 +77,12 @@ interface DragState {
   base: Doc;
   erasing: boolean;
   item: Item | null;
+  // Set while moving: the key of the items being dragged, the last pointer position, and whether it moved.
+  move: { key: string; last: Point; moved: boolean } | null;
 }
+
+// How close the pointer must be to an item, in board units, for the Move tool to grab it.
+const MOVE_RADIUS = 10;
 
 // Convert a pointer event into board units, so drawing lines up however the canvas is scaled.
 function toBoardPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
@@ -194,14 +204,22 @@ export default function Whiteboard() {
       return;
     }
 
+    // Move grabs the topmost item under the pointer. Its whole template group moves with it.
+    if (tool === 'select') {
+      const hit = findItemAt(page.items, p, MOVE_RADIUS);
+      if (!hit) return;
+      dragRef.current = { base: doc, erasing: false, item: null, move: { key: itemKey(hit), last: p, moved: false } };
+      return;
+    }
+
     // The eraser keeps a snapshot so the whole erase drag can be undone as one step.
     if (tool === 'eraser') {
-      dragRef.current = { base: doc, erasing: true, item: null };
+      dragRef.current = { base: doc, erasing: true, item: null, move: null };
       eraseLive(p);
       return;
     }
 
-    dragRef.current = { base: doc, erasing: false, item: startItem(tool, p, style) };
+    dragRef.current = { base: doc, erasing: false, item: startItem(tool, p, style), move: null };
     setDraft(dragRef.current.item);
   };
 
@@ -210,6 +228,17 @@ export default function Whiteboard() {
     const drag = dragRef.current;
     if (!drag) return;
     const p = toBoardPoint(event);
+
+    // Move the grabbed items by the distance since the last event. Live, so the student sees the drag.
+    if (drag.move) {
+      const dx = p.x - drag.move.last.x;
+      const dy = p.y - drag.move.last.y;
+      if (dx === 0 && dy === 0) return;
+      const key = drag.move.key;
+      drag.move = { key, last: p, moved: true };
+      setHistory((h) => ({ ...h, present: moveItems(h.present, key, dx, dy) }));
+      return;
+    }
 
     if (drag.erasing) {
       eraseLive(p);
@@ -228,6 +257,12 @@ export default function Whiteboard() {
     dragRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+
+    // A move is one undo step. A click without movement records nothing.
+    if (drag.move) {
+      if (drag.move.moved) setHistory((h) => commitStep(h, drag.base));
+      return;
     }
 
     if (drag.erasing) {
@@ -499,7 +534,7 @@ export default function Whiteboard() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        style={{ touchAction: fingerDraws ? 'none' : 'pan-y' }}
+        style={{ touchAction: fingerDraws ? 'none' : 'pan-y', cursor: tool === 'select' ? 'move' : undefined }}
       />
 
       {aboutOpen && (

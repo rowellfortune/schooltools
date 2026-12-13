@@ -50,14 +50,18 @@ import { NamePickerPanel, GroupMakerPanel, GradeCalculatorPanel } from './School
 import { ExamMonitorPanel } from './ExamMonitor';
 import { PlacedLayer } from './PlacedTools';
 
+// School tool panels, listed in their own top-bar dropdown. Each has an icon for its row.
+const SCHOOL_PANELS: { id: 'namePicker' | 'groupMaker' | 'gradeCalculator'; label: string; icon: IconName }[] = [
+  { id: 'namePicker', label: 'Name picker', icon: 'dice' },
+  { id: 'groupMaker', label: 'Group maker', icon: 'groups' },
+  { id: 'gradeCalculator', label: 'Grade calculator', icon: 'percent' },
+];
+
 // Panels the Insert menu can open. Each has an icon for its row.
 const INSERT_PANELS: { id: string; label: string; icon: IconName }[] = [
   { id: 'calculator', label: 'Calculator', icon: 'calc' },
   { id: 'movableCompass', label: 'Compass (movable, draw arcs)', icon: 'compass' },
   { id: 'timer', label: 'Timer', icon: 'timer' },
-  { id: 'namePicker', label: 'Name picker', icon: 'dice' },
-  { id: 'groupMaker', label: 'Group maker', icon: 'groups' },
-  { id: 'gradeCalculator', label: 'Grade calculator', icon: 'percent' },
   { id: 'examMonitor', label: 'Exam monitor', icon: 'timer' },
 ];
 
@@ -153,6 +157,9 @@ export default function Whiteboard() {
   // Insert menu state and its outside-click reference.
   const [insertOpen, setInsertOpen] = useState(false);
   const insertRef = useRef<HTMLDivElement | null>(null);
+  // School dropdown state: open flag and its wrapper, for outside-click close.
+  const [schoolOpen, setSchoolOpen] = useState(false);
+  const schoolRef = useRef<HTMLDivElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -355,13 +362,35 @@ export default function Whiteboard() {
     else if (choice === 'movableCompass') setCompassOpen(true);
     else if (choice === 'timer') window.dispatchEvent(new Event('schooltools:open-timer'));
     else if (choice === 'placedRuler') edit((d) => addPlacedTool(d, 'ruler'));
-    else if (choice === 'namePicker') setSchoolPanels((p) => ({ ...p, picker: true }));
-    else if (choice === 'groupMaker') setSchoolPanels((p) => ({ ...p, groups: true }));
-    else if (choice === 'gradeCalculator') setSchoolPanels((p) => ({ ...p, grade: true }));
     else if (choice === 'examMonitor') setSchoolPanels((p) => ({ ...p, exam: true }));
     else if (choice === 'placedProtractor') edit((d) => addPlacedTool(d, 'protractor'));
     else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
   };
+
+  // Open one school tool panel from the School dropdown and close that menu.
+  const schoolChoice = (id: 'namePicker' | 'groupMaker' | 'gradeCalculator') => {
+    setSchoolOpen(false);
+    if (id === 'namePicker') setSchoolPanels((p) => ({ ...p, picker: true }));
+    else if (id === 'groupMaker') setSchoolPanels((p) => ({ ...p, groups: true }));
+    else setSchoolPanels((p) => ({ ...p, grade: true }));
+  };
+
+  // Close the School menu on a click outside it, or on Escape.
+  useEffect(() => {
+    if (!schoolOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!schoolRef.current?.contains(event.target as Node)) setSchoolOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSchoolOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [schoolOpen]);
 
   // Close the Insert menu on a click outside it, or on Escape.
   useEffect(() => {
@@ -631,6 +660,22 @@ export default function Whiteboard() {
               </option>
             ))}
           </select>
+          <div className="pg-menu-wrap" ref={schoolRef}>
+            <button type="button" className="button insert-trigger" onClick={() => setSchoolOpen((open) => !open)} aria-haspopup="menu" aria-expanded={schoolOpen} aria-label="School tools" title="School tools">
+              <Icon name="groups" />
+              <span>School</span>
+            </button>
+            {schoolOpen && (
+              <div className="pg-menu pg-menu--left" role="menu" aria-label="School tools">
+                {SCHOOL_PANELS.map((item) => (
+                  <button key={item.id} type="button" role="menuitem" className="pg-menu__item" onClick={() => schoolChoice(item.id)}>
+                    <Icon name={item.icon} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <div className="pg-menu-wrap" ref={insertRef}>
             <button type="button" className="button insert-trigger" onClick={() => setInsertOpen((open) => !open)} aria-haspopup="menu" aria-expanded={insertOpen} aria-label="Tools" title="Tools">
               <Icon name="tools" />

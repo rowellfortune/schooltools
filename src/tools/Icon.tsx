@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 // Every icon the toolbar can show.
 export type IconName =
   | 'undo' | 'redo' | 'pen' | 'marker' | 'eraser' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'move' | 'calc' | 'boards' | 'compass' | 'timer' | 'ruler' | 'protractor' | 'numberLine' | 'graph'
-  | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more' | 'tools' | 'dice' | 'groups' | 'percent';
+  | 'chevronLeft' | 'chevronRight' | 'plus' | 'trash' | 'download' | 'more' | 'tools' | 'dice' | 'groups' | 'percent' | 'page';
 
 // The drawing for each icon, in a 24 by 24 box.
 const PATHS: Record<IconName, ReactNode> = {
@@ -36,6 +36,7 @@ const PATHS: Record<IconName, ReactNode> = {
   dice: (<><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8" cy="8" r="1.3" /><circle cx="16" cy="16" r="1.3" /><circle cx="12" cy="12" r="1.3" /></>),
   groups: (<><circle cx="8" cy="8" r="3" /><circle cx="16" cy="8" r="3" /><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5" /></>),
   percent: (<><path d="M19 5 5 19" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>),
+  page: (<><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /><path d="M8 13h8M8 17h8" /></>),
   more: (<><circle cx="5" cy="12" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="19" cy="12" r="1.5" /></>),
 };
 

@@ -17,6 +17,7 @@ import {
   goToPage,
   inkForPaper,
   isEmptyItem,
+  type Orientation,
   redo,
   addItems,
   addPlacedTool,
@@ -160,6 +161,10 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
   // Insert menu state and its outside-click reference.
   const [insertOpen, setInsertOpen] = useState(false);
   const insertRef = useRef<HTMLDivElement | null>(null);
+  // Page menu: open state, the orientation new pages get, and its outside-click reference.
+  const [pageMenuOpen, setPageMenuOpen] = useState(false);
+  const [newOrientation, setNewOrientation] = useState<Orientation>('landscape');
+  const pageMenuRef = useRef<HTMLDivElement | null>(null);
   // School dropdown state: open flag and its wrapper, for outside-click close.
   const [schoolOpen, setSchoolOpen] = useState(false);
   const schoolRef = useRef<HTMLDivElement | null>(null);
@@ -412,11 +417,35 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
     };
   }, [insertOpen]);
 
-  // Add a page with the chosen paper. New pages keep the orientation of the page on screen. The ink follows dark or light papers.
+  // Add a page with the chosen paper, in the orientation picked in the menu. The ink follows dark or light papers.
   const addPageAt = (where: 'end' | 'below', paper: Paper) => {
-    edit((d) => insertPage(d, where, paper, page.orientation ?? 'landscape'));
+    edit((d) => insertPage(d, where, paper, newOrientation));
     setStyle((s) => ({ ...s, color: inkForPaper(s.color, paper) }));
+    setPageMenuOpen(false);
   };
+
+  // Focus the board picker, which lists every board.
+  const myBoardsAction = () => {
+    setPageMenuOpen(false);
+    document.querySelector<HTMLSelectElement>('select[aria-label="Board"]')?.focus();
+  };
+
+  // While the page menu is open, a click outside it or Escape closes it.
+  useEffect(() => {
+    if (!pageMenuOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!pageMenuRef.current?.contains(event.target as Node)) setPageMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setPageMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [pageMenuOpen]);
 
   // The N key adds a page at the end, as the menu shows. Ignored while typing in a field.
   useEffect(() => {
@@ -430,7 +459,7 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [page.paper, page.orientation]);
+  }, [page.paper, newOrientation]);
 
   const newBoardAction = () => {
     showBoard(addBoard(library));
@@ -570,9 +599,63 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
           <button type="button" className="button" onClick={() => moveToPage(1)} disabled={doc.current === doc.pages.length - 1} aria-label="Next page" title="Next page">
             <Icon name="chevronRight" />
           </button>
-          <button type="button" className="button" onClick={() => addPageAt('below', page.paper)} aria-label="Add page" title="Add page below this one (N adds at the end)">
-            <Icon name="plus" />
-          </button>
+          <div className="pg-menu-wrap" ref={pageMenuRef}>
+            <button type="button" className="button" onClick={() => setPageMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={pageMenuOpen} aria-label="Page" title="Page: paper, page type, add pages">
+              <Icon name="page" />
+            </button>
+            {pageMenuOpen && (
+              <div className="pg-menu" role="menu" aria-label="Page">
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={() => addPageAt('end', page.paper)}>
+                  <Icon name="plus" />
+                  <span>New page at the end</span>
+                  <span className="pg-menu__badge">N</span>
+                </button>
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={() => addPageAt('below', page.paper)}>
+                  <Icon name="download" />
+                  <span>Insert page below this one</span>
+                </button>
+
+                <div className="pg-menu__sep" />
+                <div className="pg-menu__heading">Orientation for new pages</div>
+                <div className="pg-menu__orient">
+                  <button type="button" className="pg-menu__card" aria-pressed={newOrientation === 'landscape'} onClick={() => setNewOrientation('landscape')}>
+                    <span className="pg-menu__shape pg-menu__shape--landscape" aria-hidden="true" />
+                    Landscape
+                  </button>
+                  <button type="button" className="pg-menu__card" aria-pressed={newOrientation === 'portrait'} onClick={() => setNewOrientation('portrait')}>
+                    <span className="pg-menu__shape pg-menu__shape--portrait" aria-hidden="true" />
+                    Portrait
+                  </button>
+                </div>
+
+                <div className="pg-menu__heading">White paper</div>
+                {(['blank', 'grid', 'lined'] as Paper[]).map((paper) => (
+                  <button key={paper} type="button" role="menuitem" className="pg-menu__item" onClick={() => addPageAt('end', paper)}>
+                    <span className={`pg-menu__swatch pg-menu__swatch--${paper}`} aria-hidden="true" />
+                    <span>{PAPER_STYLES[paper].label}</span>
+                  </button>
+                ))}
+
+                <div className="pg-menu__heading">Chalkboard</div>
+                {(['chalk', 'chalkGrid', 'chalkLined'] as Paper[]).map((paper) => (
+                  <button key={paper} type="button" role="menuitem" className="pg-menu__item" onClick={() => addPageAt('end', paper)}>
+                    <span className={`pg-menu__swatch pg-menu__swatch--${paper}`} aria-hidden="true" />
+                    <span>{PAPER_STYLES[paper].label}</span>
+                  </button>
+                ))}
+
+                <div className="pg-menu__sep" />
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={myBoardsAction}>
+                  <Icon name="boards" />
+                  <span>My boards…</span>
+                </button>
+                <button type="button" role="menuitem" className="pg-menu__item" onClick={() => { setPageMenuOpen(false); newBoardAction(); }}>
+                  <Icon name="plus" />
+                  <span>New board — endless or pages…</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <span className="wb-sep" aria-hidden="true" />

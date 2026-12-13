@@ -29,6 +29,8 @@ export function FloatingPanel({ title, startX, startY, onClose, children }: Pane
   const begin = (e: ReactPointerEvent<HTMLDivElement>) => {
     const panel = panelRef.current;
     if (!panel) return;
+    // A press on the close button must stay a plain click. Capturing the pointer here would send the click to the bar.
+    if ((e.target as HTMLElement).closest('button')) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { offX: e.clientX - pos.x, offY: e.clientY - pos.y };
   };

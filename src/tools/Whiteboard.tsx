@@ -47,6 +47,7 @@ import { paintPage } from './whiteboardPaint';
 import { FloatingCalculator } from './Calculator';
 import FloatingCompass from './Compass';
 import { NamePickerPanel, GroupMakerPanel, GradeCalculatorPanel } from './SchoolTools';
+import { ExamMonitorPanel } from './ExamMonitor';
 import { PlacedLayer } from './PlacedTools';
 
 // Panels the Insert menu can open. Each has an icon for its row.
@@ -57,6 +58,7 @@ const INSERT_PANELS: { id: string; label: string; icon: IconName }[] = [
   { id: 'namePicker', label: 'Name picker', icon: 'dice' },
   { id: 'groupMaker', label: 'Group maker', icon: 'groups' },
   { id: 'gradeCalculator', label: 'Grade calculator', icon: 'percent' },
+  { id: 'examMonitor', label: 'Exam monitor', icon: 'timer' },
 ];
 
 // Icon for each drawing template in the Insert menu.
@@ -141,7 +143,7 @@ export default function Whiteboard() {
   // Whether the calculator panel is shown on top of the board.
   const [calcOpen, setCalcOpen] = useState(false);
   // School tool panels: name picker, group maker and grade calculator.
-  const [schoolPanels, setSchoolPanels] = useState({ picker: true, groups: true, grade: true });
+  const [schoolPanels, setSchoolPanels] = useState({ picker: true, groups: true, grade: true, exam: false });
   // Whether the compass panel is shown on top of the board.
   const [compassOpen, setCompassOpen] = useState(false);
   // Add-page menu: open state, and the orientation that new pages get.
@@ -356,6 +358,7 @@ export default function Whiteboard() {
     else if (choice === 'namePicker') setSchoolPanels((p) => ({ ...p, picker: true }));
     else if (choice === 'groupMaker') setSchoolPanels((p) => ({ ...p, groups: true }));
     else if (choice === 'gradeCalculator') setSchoolPanels((p) => ({ ...p, grade: true }));
+    else if (choice === 'examMonitor') setSchoolPanels((p) => ({ ...p, exam: true }));
     else if (choice === 'placedProtractor') edit((d) => addPlacedTool(d, 'protractor'));
     else edit((d) => addItems(d, buildTemplate(choice as ToolTemplate, style)));
   };
@@ -719,6 +722,7 @@ export default function Whiteboard() {
       {schoolPanels.picker && <NamePickerPanel onClose={() => setSchoolPanels((p) => ({ ...p, picker: false }))} />}
       {schoolPanels.groups && <GroupMakerPanel onClose={() => setSchoolPanels((p) => ({ ...p, groups: false }))} />}
       {schoolPanels.grade && <GradeCalculatorPanel onClose={() => setSchoolPanels((p) => ({ ...p, grade: false }))} />}
+      {schoolPanels.exam && <ExamMonitorPanel onClose={() => setSchoolPanels((p) => ({ ...p, exam: false }))} />}
       {compassOpen && (
         <FloatingCompass
           canvasRef={canvasRef}

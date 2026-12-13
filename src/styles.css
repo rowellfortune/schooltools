@@ -731,20 +731,6 @@ textarea {
     0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
-/* The binding: a soft shadow that falls from the spine into the page, on the left edge. */
-.book-page::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 28px;
-  border-radius: 3px 0 0 3px;
-  background: linear-gradient(90deg, rgba(40, 30, 15, 0.28) 0%, rgba(40, 30, 15, 0.1) 45%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
-  z-index: 1;
-}
-
 /* Folio: the page number sits centred under the page, like a printed book. */
 .book-page__number {
   position: absolute;

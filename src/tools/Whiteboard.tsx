@@ -148,7 +148,7 @@ export default function Whiteboard() {
   // Whether the calculator panel is shown on top of the board.
   const [calcOpen, setCalcOpen] = useState(false);
   // School tool panels: name picker, group maker and grade calculator.
-  const [schoolPanels, setSchoolPanels] = useState({ picker: true, groups: true, grade: true, exam: false });
+  const [schoolPanels, setSchoolPanels] = useState({ picker: false, groups: false, grade: false, exam: false });
   // Whether the compass panel is shown on top of the board.
   const [compassOpen, setCompassOpen] = useState(false);
   // Add-page menu: open state, and the orientation that new pages get.

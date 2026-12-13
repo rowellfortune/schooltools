@@ -49,6 +49,22 @@ function paintPaper(ctx: CanvasRenderingContext2D, paper: Paper, width: number, 
 
   ctx.stroke();
   ctx.restore();
+
+  // Lined paper also gets a red margin on the left, as in a school notebook. 150 board units is 1.5 cm.
+  if (style.lines === 'lined') paintMargin(ctx, style.dark, height);
+}
+
+// Draw the red margin line down the left side of lined paper. Dark papers get a softer red.
+function paintMargin(ctx: CanvasRenderingContext2D, dark: boolean, height: number): void {
+  const marginX = 150;
+  ctx.save();
+  ctx.strokeStyle = dark ? '#b5514a' : '#e0463c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(marginX + 0.5, 0);
+  ctx.lineTo(marginX + 0.5, height);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // Draw a single item by dispatching on its kind.

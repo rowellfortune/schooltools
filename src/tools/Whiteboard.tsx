@@ -129,7 +129,10 @@ function toBoardPoint(event: ReactPointerEvent<HTMLCanvasElement>): Point {
 }
 
 // Render the toolbar, the canvas and the page controls. Owns all whiteboard state.
-export default function Whiteboard() {
+// Props: an optional school panel to open when the board first appears, picked from the home screen.
+export type LaunchPanel = 'namePicker' | 'groupMaker' | 'gradeCalculator' | 'examMonitor';
+
+export default function Whiteboard({ launchPanel = null }: { launchPanel?: LaunchPanel | null }) {
   // Undo history around the document on screen. Loaded once from storage.
   // All boards, and which one is on screen. History is tracked for the active board only.
   const [library, setLibrary] = useState<BoardLibrary>(() => loadLibrary());
@@ -148,7 +151,13 @@ export default function Whiteboard() {
   // Whether the calculator panel is shown on top of the board.
   const [calcOpen, setCalcOpen] = useState(false);
   // School tool panels: name picker, group maker and grade calculator.
-  const [schoolPanels, setSchoolPanels] = useState({ picker: false, groups: false, grade: false, exam: false });
+  // Panels start closed unless the home screen launched one of them.
+  const [schoolPanels, setSchoolPanels] = useState({
+    picker: launchPanel === 'namePicker',
+    groups: launchPanel === 'groupMaker',
+    grade: launchPanel === 'gradeCalculator',
+    exam: launchPanel === 'examMonitor',
+  });
   // Whether the compass panel is shown on top of the board.
   const [compassOpen, setCompassOpen] = useState(false);
   // Add-page menu: open state, and the orientation that new pages get.

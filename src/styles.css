@@ -1056,3 +1056,139 @@ textarea {
   left: 0;
   right: auto;
 }
+
+/* School tool panels float over the board. Their title bar is the drag handle. */
+.tool-panel {
+  position: absolute;
+  width: 300px;
+  z-index: 6;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 26px rgba(20, 24, 30, 0.22);
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.tool-panel__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--accent);
+  color: #ffffff;
+  border-radius: 12px 12px 0 0;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+  font-weight: 600;
+}
+
+.tool-panel__close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tool-panel__close:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tool-panel__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+}
+
+.tool-panel__action {
+  align-self: flex-start;
+}
+
+.tool-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.tool-field--inline {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tool-field textarea,
+.tool-field input,
+.grade-row input {
+  font: inherit;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--ink, #1d2630);
+}
+
+.tool-field textarea {
+  resize: vertical;
+}
+
+.tool-field--inline input {
+  width: 72px;
+}
+
+.tool-result {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-height: 1.6em;
+}
+
+.tool-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.tool-groups {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tool-groups li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  background: var(--surface, #f7f9fa);
+  border-radius: 6px;
+}
+
+.grade-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grade-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.grade-row input {
+  width: 100%;
+  min-width: 0;
+}
+
+.grade-row--head {
+  color: var(--muted);
+  font-size: 0.75rem;
+}

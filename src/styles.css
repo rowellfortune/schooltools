@@ -712,23 +712,17 @@ textarea {
   max-width: 100%;
   margin: 0 0 34px;
   border-radius: 3px 6px 6px 3px;
-  /* Stacked page edges: thin offset layers show the sheets under this one. */
+  /* One thin page edge plus a soft drop shadow, so the page reads as a single sheet. */
   box-shadow:
-    1px 1px 0 #d9d2bf,
-    2px 2px 0 #cfc7b2,
-    3px 3px 0 #d9d2bf,
-    4px 4px 0 #c4bca6,
-    0 10px 22px rgba(20, 24, 30, 0.22);
+    1px 1px 0 #cfc7b2,
+    0 8px 18px rgba(20, 24, 30, 0.18);
 }
 
 /* Dark papers get a deeper shadow so the frame still reads on a dark card. */
 .book-page[data-paper='dark'] {
   box-shadow:
     1px 1px 0 #1b2029,
-    2px 2px 0 #151a22,
-    3px 3px 0 #1b2029,
-    4px 4px 0 #10141a,
-    0 10px 26px rgba(0, 0, 0, 0.55);
+    0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 /* Folio: the page number sits centred under the page, like a printed book. */

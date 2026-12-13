@@ -6,7 +6,6 @@ import {
   ERASER_RADIUS,
   INK_DARK,
   INK_LIGHT,
-  PAPERS,
   PAPER_STYLES,
   addItem,
   clearCurrentPage,
@@ -19,7 +18,6 @@ import {
   inkForPaper,
   isEmptyItem,
   redo,
-  setPaper,
   addItems,
   addPlacedTool,
   updatePlacedTool,
@@ -224,12 +222,6 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
 
   // Apply a finished edit to the latest document and record it for undo.
   const edit = (change: (d: Doc) => Doc) => setHistory((h) => commit(h, change(h.present)));
-
-  // Change the paper of the current page and swap the default ink so drawing stays visible.
-  const changePaper = (paper: Paper) => {
-    edit((d) => setPaper(d, paper));
-    setStyle((s) => ({ ...s, color: inkForPaper(s.color, paper) }));
-  };
 
   // Switch pages without recording history, so Undo only reverts drawing, not page views.
   const moveToPage = (delta: number) => {
@@ -586,13 +578,6 @@ export default function Whiteboard({ launchPanel = null }: { launchPanel?: Launc
         <span className="wb-sep" aria-hidden="true" />
 
         <div className="wb-group">
-          <select value={page.paper} aria-label="Paper" title="Paper style" onChange={(e) => changePaper(e.target.value as Paper)}>
-            {PAPERS.map((paper) => (
-              <option key={paper} value={paper}>
-                {PAPER_STYLES[paper].label}
-              </option>
-            ))}
-          </select>
           <div className="pg-menu-wrap" ref={schoolRef}>
             <button type="button" className="button insert-trigger" onClick={() => setSchoolOpen((open) => !open)} aria-haspopup="menu" aria-expanded={schoolOpen} aria-label="School tools" title="School tools">
               <Icon name="groups" />

@@ -49,6 +49,7 @@ import FloatingCompass from './Compass';
 import { NamePickerPanel, GroupMakerPanel, GradeCalculatorPanel } from './SchoolTools';
 import { ExamMonitorPanel } from './ExamMonitor';
 import { PlacedLayer } from './PlacedTools';
+import { StaticPage } from './StaticPage';
 
 // School tool panels, listed in their own top-bar dropdown. Each has an icon for its row.
 const SCHOOL_PANELS: { id: 'namePicker' | 'groupMaker' | 'gradeCalculator'; label: string; icon: IconName }[] = [
@@ -229,6 +230,12 @@ export default function Whiteboard() {
   // Switch pages without recording history, so Undo only reverts drawing, not page views.
   const moveToPage = (delta: number) => {
     setHistory((h) => ({ ...h, present: goToPage(h.present, delta) }));
+  };
+
+  // Make the page at this index the active, editable page. Its selection clears with it.
+  const openPage = (index: number) => {
+    setSelectedTool(null);
+    setHistory((h) => ({ ...h, present: { ...h.present, current: index } }));
   };
 
   // Erase under the pointer without recording history. The whole drag is recorded on release.
@@ -781,6 +788,11 @@ export default function Whiteboard() {
           }}
         />
       )}
+      {/* Every page sits in one column. The active page is editable; the others are read-only pictures. */}
+      <div className="page-column">
+      {doc.pages.slice(0, doc.current).map((p, i) => (
+        <StaticPage key={p.id} page={p} number={i + 1} onActivate={() => openPage(i)} />
+      ))}
       {/* The book page frame adds the binding shadow, stacked page edges and page number around the canvas. */}
       <div className="book-page" data-paper={PAPER_STYLES[page.paper].dark ? 'dark' : 'light'}>
         <canvas
@@ -817,6 +829,10 @@ export default function Whiteboard() {
           }}
         />
         <span className="book-page__number" aria-hidden="true">{doc.current + 1}</span>
+      </div>
+      {doc.pages.slice(doc.current + 1).map((p, i) => (
+        <StaticPage key={p.id} page={p} number={doc.current + 2 + i} onActivate={() => openPage(doc.current + 1 + i)} />
+      ))}
       </div>
       </div>
 

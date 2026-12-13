@@ -743,6 +743,23 @@ textarea {
   pointer-events: none;
 }
 
+/* Page column: every page stacks under the one before it, centred, and the board scrolls through them. */
+.page-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A read-only page: the whole frame is a button that makes it the active page. */
+.book-page--static {
+  cursor: pointer;
+}
+
+.book-page--static:focus-visible {
+  outline: 2px solid #f0a02a;
+  outline-offset: 4px;
+}
+
 /* The canvas keeps the page edge, so the frame adds no border of its own. */
 .book-page .wb-canvas {
   border-radius: 3px 6px 6px 3px;
